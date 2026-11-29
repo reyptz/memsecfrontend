@@ -1,17 +1,23 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { VulnerabilitiesTable } from "@/components/security/VulnerabilitiesTable";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: "Vulnerabilities Audit | Admin Dashboard",
-  description: "Filterable list of security vulnerabilities, OWASP Top 10 risks, and AI copilot code patch suggestions.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages.vulnerabilities");
+  return { title: t("title"), description: t("description") };
+}
 
-export default function VulnerabilitiesPage() {
+export default async function VulnerabilitiesPage() {
+  const t = await getTranslations("pages.vulnerabilities");
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Vulnerabilities Audit" />
-      <VulnerabilitiesTable />
+      <PageBreadcrumb pageTitle={t("title")} />
+      {/* useSearchParams (deep links) needs a Suspense boundary. */}
+      <Suspense>
+        <VulnerabilitiesTable />
+      </Suspense>
     </div>
   );
 }

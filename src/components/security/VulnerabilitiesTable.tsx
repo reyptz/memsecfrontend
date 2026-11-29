@@ -1,227 +1,350 @@
 "use client";
 
 import Badge from "@/components/ui/badge/Badge";
-import { ErrorIcon, InfoIcon, ShieldIcon } from "@/icons";
-import React, { useState } from "react";
-import { LLMPromptDrawer, type VulnerabilityItem } from "./LLMPromptDrawer";
+import type { AuditReport, FindingSource, Severity, Vulnerability } from "@/utils/audit/types";
+import { SEVERITIES } from "@/utils/audit/types";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import AuditReportGate from "./AuditReportGate";
+import { LLMPromptDrawer } from "./LLMPromptDrawer";
+import RefreshButton from "./RefreshButton";
+import SeverityBadge from "./SeverityBadge";
 
-const vulnerabilitiesData: VulnerabilityItem[] = [
-  {
-    id: "VULN-101",
-    title: "SQL Injection in Login Authentication Endpoint",
-    cve: "CVE-2024-21887",
-    cvss: 9.8,
-    severity: "critical",
-    owasp: "A03:2021-Injection",
-    component: "Auth Microservice",
-    file: "src/controllers/auth.ts",
-    line: "L142",
-    description:
-      "Unsanitized user input passed directly into database raw SQL query allowing full authentication bypass and unauthorized database read/write access.",
-    remediationPrompt:
-      "Refactor src/controllers/auth.ts line 142 to use parameterized ORM queries instead of raw string interpolation SQL queries.",
-    suggestedPatch: `- const query = "SELECT * FROM users WHERE email = '" + req.body.email + "'";\n+ const query = "SELECT * FROM users WHERE email = $1";\n+ const user = await db.query(query, [req.body.email]);`,
-  },
-  {
-    id: "VULN-102",
-    title: "Reflected Cross-Site Scripting (XSS) in Profile Avatar Upload",
-    cve: "CVE-2024-29001",
-    cvss: 8.5,
-    severity: "high",
-    owasp: "A03:2021-Injection",
-    component: "User Profile Service",
-    file: "src/components/user/AvatarUpload.tsx",
-    line: "L58",
-    description:
-      "Uploaded SVG files are rendered directly without HTML sanitization, allowing arbitrary JavaScript execution in victim user browsers.",
-    remediationPrompt:
-      "Sanitize SVG uploads using DOMPurify or strip embedded <script> tags before rendering in AvatarUpload.tsx.",
-    suggestedPatch: `- <div dangerouslySetInnerHTML={{ __html: svgContent }} />\n+ <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svgContent) }} />`,
-  },
-  {
-    id: "VULN-103",
-    title: "Outdated Dependency with Known Remote Code Execution",
-    cve: "CVE-2023-45853",
-    cvss: 7.2,
-    severity: "high",
-    owasp: "A06:2021-Vulnerable Components",
-    component: "Core API Package",
-    file: "package.json",
-    line: "L24",
-    description:
-      "Package dependency zlib version 1.2.11 contains a heap-based buffer overflow vulnerability.",
-    remediationPrompt:
-      "Upgrade dependency zlib to version >= 1.3 in package.json and run npm audit fix.",
-    suggestedPatch: `- "zlib": "1.2.11"\n+ "zlib": "1.3.0"`,
-  },
-  {
-    id: "VULN-104",
-    title: "Insecure Direct Object Reference (IDOR) in Invoice API",
-    cve: "CVE-2024-30112",
-    cvss: 6.4,
-    severity: "medium",
-    owasp: "A01:2021-Broken Access Control",
-    component: "Billing API",
-    file: "src/routes/invoices.ts",
-    line: "L89",
-    description:
-      "API endpoint /api/invoices/:id does not verify ownership authorization before returning financial invoice details.",
-    remediationPrompt:
-      "Add tenant user ID check middleware before resolving invoice records in src/routes/invoices.ts.",
-    suggestedPatch: `+ if (invoice.userId !== req.user.id) {\n+   return res.status(403).json({ error: "Access Denied" });\n+ }`,
-  },
-  {
-    id: "VULN-105",
-    title: "Missing Security Headers (Content Security Policy)",
-    cve: "CWE-693",
-    cvss: 3.8,
-    severity: "low",
-    owasp: "A05:2021-Security Misconfiguration",
-    component: "Frontend Next App",
-    file: "next.config.ts",
-    line: "L12",
-    description:
-      "HTTP responses lack Content-Security-Policy (CSP) headers, exposing application to clickjacking and script injection risks.",
-    remediationPrompt:
-      "Configure standard security headers in next.config.ts including CSP, X-Frame-Options, and X-Content-Type-Options.",
-    suggestedPatch: `+ { key: "Content-Security-Policy", value: "default-src 'self'" }`,
-  },
-];
+const PAGE_SIZE = 25;
 
-export function VulnerabilitiesTable() {
-  const [search, setSearch] = useState("");
-  const [severityFilter, setSeverityFilter] = useState("all");
-  const [selectedVuln, setSelectedVuln] = useState<VulnerabilityItem | null>(null);
+function matches(vulnerability: Vulnerability, query: string): boolean {
+  if (query === "") return true;
+  return [
+    vulnerability.cwe,
+    vulnerability.owaspId,
+    vulnerability.owaspName,
+    vulnerability.mitreId,
+    vulnerability.mitreName,
+    vulnerability.mitreTactic,
+    vulnerability.file,
+    vulnerability.title,
+    vulnerability.tool,
+  ].some((field) => field?.toLowerCase().includes(query));
+}
 
-  const filteredData = vulnerabilitiesData.filter((item) => {
-    const matchesSearch =
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.cve.toLowerCase().includes(search.toLowerCase()) ||
-      item.component.toLowerCase().includes(search.toLowerCase());
-    const matchesSeverity =
-      severityFilter === "all" || item.severity === severityFilter;
-    return matchesSearch && matchesSeverity;
-  });
+function VulnerabilitiesList({
+  report,
+  refresh,
+  refreshing,
+}: {
+  report: AuditReport;
+  refresh: () => void;
+  refreshing: boolean;
+}) {
+  const t = useTranslations("security.vulnerabilities");
+  const tSeverity = useTranslations("security.severity");
+
+  // Deep links from the command center / palette: ?q=, ?severity=, ?v=<finding id>.
+  const params = useSearchParams();
+  const initialSeverity = params.get("severity");
+  const [search, setSearch] = useState(params.get("q") ?? "");
+  const [severityFilter, setSeverityFilter] = useState<Severity | "all">(
+    (SEVERITIES as readonly string[]).includes(initialSeverity ?? "") ? (initialSeverity as Severity) : "all",
+  );
+  const [sourceFilter, setSourceFilter] = useState<FindingSource | "verified" | "all">("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selectedId, setSelectedId] = useState<string | null>(params.get("v"));
+  const [cursor, setCursor] = useState(0);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const tableRef = useRef<HTMLTableSectionElement>(null);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return report.vulnerabilities.filter(
+      (vulnerability) =>
+        (severityFilter === "all" || vulnerability.severity === severityFilter) &&
+        (sourceFilter === "all" ||
+          (sourceFilter === "verified" ? vulnerability.dynamicallyVerified : vulnerability.source === sourceFilter)) &&
+        matches(vulnerability, query),
+    );
+  }, [report.vulnerabilities, search, severityFilter, sourceFilter]);
+
+  const visible = filtered.slice(0, visibleCount);
+  const selected =
+    report.vulnerabilities.find((item) => item.id === selectedId) ?? null;
+  const activeRow = Math.min(cursor, Math.max(0, visible.length - 1));
+  const selectedIndex = selected ? filtered.findIndex((item) => item.id === selected.id) : -1;
+  // Moves the drawer within the filtered list; reveals more rows when needed.
+  const openAt = (index: number) => {
+    const item = filtered[index];
+    if (!item) return;
+    if (index >= visibleCount) setVisibleCount(index + 1);
+    setCursor(index);
+    setSelectedId(item.id);
+  };
+
+  const sourceCounts = useMemo(() => {
+    const counts = { static: 0, dynamic: 0, ml: 0, verified: 0 };
+    for (const v of report.vulnerabilities) {
+      if (v.source) counts[v.source] += 1;
+      if (v.dynamicallyVerified) counts.verified += 1;
+    }
+    return counts;
+  }, [report.vulnerabilities]);
+
+  // Keyboard triage: j/k or arrows move, Enter/o opens, / focuses search.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (selected || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const typing = target?.closest("input, textarea, select, [contenteditable=true]");
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (typing) {
+        if (event.key === "Escape" || event.key === "ArrowDown") target?.blur();
+        return;
+      }
+      if (event.key === "j" || event.key === "ArrowDown") {
+        event.preventDefault();
+        setCursor((i) => Math.min(visible.length - 1, i + 1));
+      } else if (event.key === "k" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setCursor((i) => Math.max(0, i - 1));
+      } else if ((event.key === "Enter" || event.key === "o") && visible[activeRow]) {
+        event.preventDefault();
+        setSelectedId(visible[activeRow].id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeRow, selected, visible]);
+
+  useEffect(() => {
+    tableRef.current?.querySelector<HTMLElement>(`[data-row="${activeRow}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [activeRow]);
 
   return (
     <div className="space-y-6">
-      {/* Controls Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
-        <div className="relative flex-1 max-w-md">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search CVE, vulnerability, component..."
-            className="w-full rounded-xl border border-gray-300 bg-gray-50 py-2 ps-10 pe-4 text-sm text-gray-800 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          />
-          <svg className="absolute start-3 top-2.5 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
+      {/* Controls bar */}
+      <div className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          ref={searchRef}
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchPlaceholder")}
+          className="w-full max-w-md flex-1 rounded-xl border border-gray-300 bg-gray-50 px-4 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+        />
 
         <div className="flex items-center gap-3">
-          <label className="text-xs text-gray-500 font-medium dark:text-gray-400">
-            Severity:
+          <label
+            htmlFor="severity-filter"
+            className="text-xs font-medium text-gray-500 dark:text-gray-400"
+          >
+            {t("severityLabel")}
           </label>
           <select
+            id="severity-filter"
             value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
+            onChange={(event) => {
+              setSeverityFilter(event.target.value as Severity | "all");
+              setVisibleCount(PAGE_SIZE);
+            }}
             className="rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
           >
-            <option value="all">All Severities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
+            <option value="all">{t("allSeverities")}</option>
+            {SEVERITIES.map((severity) => (
+              <option key={severity} value={severity}>
+                {tSeverity(severity)}
+              </option>
+            ))}
           </select>
+          <RefreshButton onClick={refresh} refreshing={refreshing} />
         </div>
+      </div>
+
+      {/* Engine filter chips */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("sourceFilter")}>
+        {(
+          [
+            ["all", report.vulnerabilities.length],
+            ["static", sourceCounts.static],
+            ["dynamic", sourceCounts.dynamic],
+            ["ml", sourceCounts.ml],
+            ["verified", sourceCounts.verified],
+          ] as const
+        ).map(([key, count]) =>
+          key !== "all" && count === 0 ? null : (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={sourceFilter === key}
+              onClick={() => {
+                setSourceFilter(key);
+                setVisibleCount(PAGE_SIZE);
+                setCursor(0);
+              }}
+              className={`rounded-full px-3 py-1 text-xs font-medium ring-1 transition ${
+                sourceFilter === key
+                  ? "bg-brand-500 text-white ring-brand-500"
+                  : "bg-white text-gray-600 ring-gray-200 hover:ring-brand-300 dark:bg-gray-900 dark:text-gray-300 dark:ring-gray-700"
+              }`}
+            >
+              {t(`chips.${key}`)} <span className="opacity-70">{count}</span>
+            </button>
+          ),
+        )}
+        <span className="ms-auto hidden text-[11px] text-gray-400 md:inline">{t("shortcuts")}</span>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-white/3 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-start text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100 dark:bg-gray-800/50 dark:border-gray-800">
-              <tr className="text-start text-xs font-semibold text-gray-500 dark:text-gray-400">
-                <th className="py-3.5 ps-6 text-start">Vulnerability</th>
-                <th className="py-3.5 px-4 text-start">CVE / Standards</th>
-                <th className="py-3.5 px-4 text-start">Severity</th>
-                <th className="py-3.5 px-4 text-start">Component & Location</th>
-                <th className="py-3.5 pe-6 text-end">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {filteredData.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-gray-50/80 dark:hover:bg-white/2 transition cursor-pointer"
-                  onClick={() => setSelectedVuln(item)}
-                >
-                  <td className="py-4 ps-6 pe-4">
-                    <div className="font-semibold text-gray-800 dark:text-white">
-                      {item.title}
-                    </div>
-                    <div className="text-xs text-gray-400 mt-0.5 max-w-lg truncate">
-                      {item.description}
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    <div className="font-mono text-xs font-semibold text-gray-700 dark:text-gray-300">
-                      {item.cve}
-                    </div>
-                    <span className="inline-block mt-1 text-3xs font-medium text-brand-500 bg-brand-50 px-1.5 py-0.5 rounded dark:bg-brand-500/10">
-                      {item.owasp}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    <Badge
-                      variant="light"
-                      color={
-                        item.severity === "critical"
-                          ? "error"
-                          : item.severity === "high"
-                          ? "warning"
-                          : item.severity === "medium"
-                          ? "info"
-                          : "light"
-                      }
-                    >
-                      {item.severity.toUpperCase()} ({item.cvss})
-                    </Badge>
-                  </td>
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    <div className="text-xs font-medium text-gray-800 dark:text-white/90">
-                      {item.component}
-                    </div>
-                    <div className="font-mono text-xs text-gray-400">
-                      {item.file}:{item.line}
-                    </div>
-                  </td>
-                  <td className="py-4 pe-6 text-end whitespace-nowrap">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedVuln(item);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-brand-500 hover:text-brand-600 bg-brand-50 dark:bg-brand-500/10 px-3 py-1.5 rounded-lg transition"
-                    >
-                      Fix Code
-                    </button>
-                  </td>
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
+        {filtered.length === 0 ? (
+          <p className="px-6 py-14 text-center text-sm text-gray-500 dark:text-gray-400">
+            {report.vulnerabilities.length === 0 ? t("none") : t("noMatch")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-sm">
+              <thead className="border-b border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/50">
+                <tr className="text-start text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  <th className="py-3.5 ps-6 text-start">{t("columns.vulnerability")}</th>
+                  <th className="px-4 py-3.5 text-start">{t("columns.standards")}</th>
+                  <th className="px-4 py-3.5 text-start">{t("columns.severity")}</th>
+                  <th className="px-4 py-3.5 text-start">{t("columns.location")}</th>
+                  <th className="py-3.5 pe-6 text-end">{t("columns.action")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody ref={tableRef} className="divide-y divide-gray-100 dark:divide-gray-800">
+                {visible.map((item, index) => {
+                  const remediation = item.remediation;
+                  const hasPatch =
+                    remediation?.status === "generated" &&
+                    remediation.patch !== "";
+                  return (
+                    <tr
+                      key={item.id}
+                      data-row={index}
+                      aria-selected={index === activeRow}
+                      className={`cursor-pointer border-s-2 transition hover:bg-gray-50/80 dark:hover:bg-white/2 ${
+                        index === activeRow ? "border-brand-500 bg-brand-500/5 dark:bg-brand-500/10" : "border-transparent"
+                      }`}
+                      onClick={() => {
+                        setCursor(index);
+                        setSelectedId(item.id);
+                      }}
+                    >
+                      <td className="py-4 ps-6 pe-4">
+                        <div className="font-semibold text-gray-800 dark:text-white">
+                          {item.cwe}
+                          {item.owaspName && ` — ${item.owaspName}`}
+                        </div>
+                        {(remediation?.explanation || item.message || item.mitreName) && (
+                          <div className="mt-0.5 max-w-lg truncate text-xs text-gray-400">
+                            {remediation?.explanation || item.message || item.mitreName}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.source && (
+                            <Badge size="sm" color={item.dynamicallyVerified ? "error" : "dark"}>
+                              {t(`source.${item.source}`)}
+                            </Badge>
+                          )}
+                          {item.owaspId && (
+                            <Badge size="sm" color="primary">
+                              {item.owaspId}
+                            </Badge>
+                          )}
+                          {item.mitreId && (
+                            <Badge size="sm" color="light">
+                              {item.mitreId}
+                            </Badge>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <SeverityBadge severity={item.severity} size="sm">
+                          {item.baseScore !== null &&
+                            ` (${t("scoreImpact", { points: item.baseScore })})`}
+                        </SeverityBadge>
+                      </td>
+                      <td className="max-w-64 truncate px-4 py-4 font-mono text-xs text-gray-500 dark:text-gray-400">
+                        <span title={`${item.file}:${item.line}`}>
+                          {item.line ? `${item.file}:${item.line}` : item.file}
+                        </span>
+                      </td>
+                      <td className="py-4 pe-6 text-end whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedId(item.id);
+                          }}
+                          className="rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-500 transition hover:text-brand-600 dark:bg-brand-500/10"
+                        >
+                          {hasPatch
+                            ? t("viewFix")
+                            : remediation?.status === "failed"
+                              ? t("patchFailed")
+                              : t("viewDetails")}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {filtered.length > 0 && (
+          <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-6 py-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
+            <span>
+              {t("shown", { shown: visible.length, total: filtered.length })}
+            </span>
+            {visible.length < filtered.length && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                className="font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
+              >
+                {t("showMore", {
+                  count: Math.min(PAGE_SIZE, filtered.length - visible.length),
+                })}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Drawer Component */}
       <LLMPromptDrawer
-        vulnerability={selectedVuln}
-        isOpen={!!selectedVuln}
-        onClose={() => setSelectedVuln(null)}
+        vulnerability={selected}
+        isOpen={selected !== null}
+        onClose={() => setSelectedId(null)}
+        position={selectedIndex >= 0 ? { index: selectedIndex, total: filtered.length } : undefined}
+        onPrev={() => selectedIndex > 0 && openAt(selectedIndex - 1)}
+        onNext={() => selectedIndex >= 0 && selectedIndex < filtered.length - 1 && openAt(selectedIndex + 1)}
+        repo={{ name: report.repoName, commitSha: report.commitSha }}
       />
     </div>
+  );
+}
+
+export function VulnerabilitiesTable() {
+  return (
+    <AuditReportGate>
+      {({ report, refresh, refreshing }) => (
+        <VulnerabilitiesList
+          report={report}
+          refresh={refresh}
+          refreshing={refreshing}
+        />
+      )}
+    </AuditReportGate>
   );
 }

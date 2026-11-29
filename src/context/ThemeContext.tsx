@@ -18,8 +18,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
-  const [theme, setTheme] = useState<ResolvedTheme>("light");
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("dark");
+  const [theme, setTheme] = useState<ResolvedTheme>("dark");
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const legacySavedTheme = localStorage.getItem(
       "theme",
     ) as ResolvedTheme | null;
-    const initialMode = savedMode || (legacySavedTheme as ThemeMode) || "light";
+    const initialMode = savedMode || (legacySavedTheme as ThemeMode) || "dark";
 
     setThemeModeState(initialMode);
     setIsInitialized(true);

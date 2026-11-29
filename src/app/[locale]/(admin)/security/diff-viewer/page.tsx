@@ -1,16 +1,18 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { SecurityDiffViewer } from "@/components/security/SecurityDiffViewer";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Security Diff Viewer | Admin Dashboard",
-  description: "Compare security posture score impact before vs after applying code patches.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages.diff");
+  return { title: t("title"), description: t("description") };
+}
 
-export default function DiffViewerPage() {
+export default async function DiffViewerPage() {
+  const t = await getTranslations("pages.diff");
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Security Diff Viewer" />
+      <PageBreadcrumb pageTitle={t("title")} />
       <SecurityDiffViewer />
     </div>
   );

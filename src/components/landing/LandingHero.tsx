@@ -1,39 +1,72 @@
 import { Link } from "@/i18n/navigation";
-import { ShieldIcon } from "@/icons";
+import { useTranslations } from "next-intl";
 import React from "react";
 
+const ROWS = ["clone", "sast", "deps", "dast", "ml", "fix"] as const;
+
 export function LandingHero() {
+  const t = useTranslations("landing.hero");
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
-      {/* Background Subtle Gradient */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,var(--color-brand-500),transparent)] opacity-10" />
-
-      <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/20 bg-brand-50/50 px-3.5 py-1 text-xs font-semibold text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 mb-6">
-          <ShieldIcon className="h-4 w-4" />
-          Enterprise Cybersecurity Platform 2.0
-        </div>
-
-        {/* Single Headline */}
-        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-6xl leading-tight">
-          Automated Vulnerability Auditing & Continuous Security Posture
+    <section className="border-b border-gray-200 bg-white pt-20 pb-16 dark:border-gray-800 dark:bg-gray-950 sm:pt-28 sm:pb-24">
+      <div className="mx-auto max-w-5xl px-6">
+        {/* Directly the headline, no badge above */}
+        <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight text-gray-950 dark:text-white sm:text-6xl sm:leading-[1.1]">
+          {t("title")}
         </h1>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{t("lede")}</p>
 
-        <p className="mx-auto mt-6 max-w-2xl text-base text-gray-600 dark:text-gray-400 sm:text-lg">
-          Detect OWASP Top 10 risks, eliminate critical CVEs, and generate instant AI copilot patches for your engineering codebases.
-        </p>
-
-        {/* Single Primary CTA */}
-        <div className="mt-8 flex justify-center">
+        {/* Clean, tactile actions */}
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Link
+            href="/signup"
+            className="inline-flex items-center justify-center rounded-md bg-gray-950 px-5 py-3 text-sm font-medium text-white hover:bg-gray-800 active:translate-y-px dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200 transition-colors"
+          >
+            {t("primary")}
+          </Link>
           <Link
             href="/security"
-            className="inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-8 py-4 text-base font-semibold text-white hover:bg-brand-600 transition shadow-lg hover:shadow-xl"
+            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 active:translate-y-px dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            Start Free Security Audit
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+            {t("secondary")}
           </Link>
+        </div>
+
+        {/* Product preview: what a scan really does (no invented figures) */}
+        <div className="mt-14 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+          <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-950">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
+              <span className="ms-3 font-mono text-xs text-gray-500 dark:text-gray-400">{t("previewPath")}</span>
+            </div>
+            <span className="text-xs text-gray-400">{t("previewNote")}</span>
+          </div>
+          <div className="p-6">
+            <div className="overflow-x-auto rounded border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+              <table className="w-full text-start text-xs">
+                <thead>
+                  <tr className="border-b border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-400">
+                    <th className="px-4 py-2.5 text-start font-medium">{t("col.step")}</th>
+                    <th className="px-4 py-2.5 text-start font-medium">{t("col.engine")}</th>
+                    <th className="px-4 py-2.5 text-start font-medium">{t("col.output")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {ROWS.map((row, index) => (
+                    <tr key={row}>
+                      <td className="px-4 py-3 font-medium text-gray-950 dark:text-white">
+                        <span className="me-2 font-mono text-gray-400">{String(index + 1).padStart(2, "0")}</span>
+                        {t(`rows.${row}.step`)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{t(`rows.${row}.engine`)}</td>
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{t(`rows.${row}.output`)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>

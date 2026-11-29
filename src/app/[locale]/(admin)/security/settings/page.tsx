@@ -1,17 +1,19 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { SecuritySettingsForm } from "@/components/security/SecuritySettingsForm";
+import { ReportExport } from "@/components/security/ReportExport";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Security Settings & Export | Admin Dashboard",
-  description: "Configure compliance frameworks (ISO 27001, SOC 2, NIS2) and export executive security audit reports.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages.export");
+  return { title: t("title"), description: t("description") };
+}
 
-export default function SecuritySettingsPage() {
+export default async function ExportPage() {
+  const t = await getTranslations("pages.export");
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Security Settings & Export" />
-      <SecuritySettingsForm />
+      <PageBreadcrumb pageTitle={t("title")} />
+      <ReportExport />
     </div>
   );
 }

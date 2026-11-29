@@ -1,0 +1,623 @@
+{
+  "sidebar": {
+    "groups": {
+      "audit": "Audit",
+      "configuration": "Configuration"
+    },
+    "items": {
+      "overview": "Centre de commandes",
+      "vulnerabilities": "Vulnérabilités",
+      "diffViewer": "Patches IA",
+      "repositories": "Dépôts",
+      "settings": "Export",
+      "report": "Rapport exécutif"
+    },
+    "status": {
+      "title": "Dernier audit",
+      "score": "Score de sécurité",
+      "loading": "Chargement du dernier audit…",
+      "noAudit": "Aucun audit pour l'instant",
+      "unavailable": "Backend d'audit indisponible"
+    }
+  },
+  "header": {
+    "toggleSidebar": "Afficher ou masquer le menu",
+    "palette": "Rechercher une vulnérabilité, un CWE, une technique MITRE, un fichier… ou aller n'importe où",
+    "home": "Accueil"
+  },
+  "notFound": {
+    "error": "ERREUR",
+    "message": "La page que vous cherchez est introuvable.",
+    "backHome": "Retour à l'accueil"
+  },
+  "security": {
+    "state": {
+      "loading": "Chargement du dernier audit…",
+      "emptyTitle": "Aucun audit pour l'instant",
+      "emptyBody": "Connectez un dépôt depuis la page Dépôts, puis lancez un scan pour obtenir votre premier audit.",
+      "errorTitle": "Impossible de charger le rapport d'audit",
+      "errorUnreachable": "Le backend d'audit est injoignable. Vérifiez qu'il est démarré et que AUDIT_API_URL est correct.",
+      "errorTimeout": "Le backend d'audit a mis trop de temps à répondre.",
+      "errorBackend": "Le backend d'audit a renvoyé une erreur.",
+      "errorInvalid": "Le rapport d'audit a un format inattendu.",
+      "retry": "Réessayer",
+      "refresh": "Actualiser",
+      "refreshing": "Actualisation…"
+    },
+    "severity": {
+      "critical": "Critique",
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible",
+      "info": "Info"
+    },
+    "risk": {
+      "critical": "Risque critique",
+      "high": "Risque élevé",
+      "moderate": "Risque modéré",
+      "low": "Risque faible",
+      "unknown": "Risque inconnu"
+    },
+    "activity": {
+      "title": "Activité des menaces",
+      "subtitleCompared": "Changements depuis l'audit précédent",
+      "subtitleOpen": "Vulnérabilités ouvertes les plus graves",
+      "detected": "détecté {time}",
+      "viewAll": "Tout voir",
+      "empty": "Rien à signaler.",
+      "uncategorized": "Non classée",
+      "columns": {
+        "cwe": "CWE",
+        "threat": "Menace",
+        "location": "Emplacement",
+        "severity": "Sévérité",
+        "status": "Statut"
+      },
+      "status": {
+        "new": "Nouvelle",
+        "resolved": "Corrigée",
+        "open": "Ouverte"
+      }
+    },
+    "vulnerabilities": {
+      "searchPlaceholder": "Rechercher par CWE, OWASP, MITRE, règle, outil ou fichier…",
+      "severityLabel": "Sévérité",
+      "allSeverities": "Toutes les sévérités",
+      "none": "Aucune vulnérabilité dans le dernier audit.",
+      "noMatch": "Aucune vulnérabilité ne correspond à vos filtres.",
+      "columns": {
+        "vulnerability": "Vulnérabilité",
+        "standards": "Référentiels",
+        "severity": "Sévérité",
+        "location": "Emplacement",
+        "action": "Action"
+      },
+      "scoreImpact": "-{points} pts",
+      "viewFix": "Voir le patch IA",
+      "patchFailed": "Patch en échec",
+      "viewDetails": "Voir le détail",
+      "shown": "{shown} affichées sur {total}",
+      "showMore": "Afficher {count} de plus",
+      "source": {
+        "static": "SAST",
+        "dynamic": "DAST",
+        "ml": "ML"
+      },
+      "sourceFilter": "Filtrer par moteur",
+      "chips": {
+        "all": "Toutes",
+        "static": "SAST",
+        "dynamic": "DAST",
+        "ml": "ML",
+        "verified": "Exploitables"
+      },
+      "shortcuts": "j / k pour naviguer · Entrée pour ouvrir · / pour rechercher · Ctrl K pour tout"
+    },
+    "drawer": {
+      "close": "Fermer",
+      "cwe": "CWE",
+      "owasp": "OWASP Top 10",
+      "mitre": "MITRE ATT&CK",
+      "tactic": "Tactique : {tactic}",
+      "unknown": "Non mappé",
+      "target": "Emplacement",
+      "aiPatch": "Patch IA",
+      "patchStatus": {
+        "generated": "Généré",
+        "failed": "En échec",
+        "none": "Aucun"
+      },
+      "explanation": "Explication",
+      "patch": "Patch proposé",
+      "patchFailedBody": "L'IA n'a pas pu produire de patch pour cette vulnérabilité.",
+      "noPatchLow": "Les patches ne sont générés que pour les vulnérabilités critiques, élevées et moyennes.",
+      "noPatch": "Aucun patch disponible pour cette vulnérabilité.",
+      "validation": "Comment valider",
+      "copyPatch": "Copier le patch",
+      "copied": "Copié",
+      "engine": "Moteur",
+      "source": {
+        "static": "Analyse statique (SAST)",
+        "dynamic": "Analyse dynamique (DAST)",
+        "ml": "Machine learning (ML)"
+      },
+      "phase": {
+        "baseline": "baseline passive",
+        "active": "scan actif"
+      },
+      "confidence": "Confiance du scanner",
+      "detection": "Corrélation SAST / DAST",
+      "verified": "Exploitable (vérifiée en dynamique)",
+      "finding": "Constat du scanner",
+      "ml": {
+        "title": "Triage ML",
+        "probability": "{value} % de chances d'être un vrai positif",
+        "protected": "Critique : jamais rétrogradée",
+        "note": "Random Forest + SHAP. Le modèle ne fait que réordonner les vulnérabilités : il n'en masque ni n'en supprime aucune. Les valeurs sont des contributions SHAP.",
+        "labels": {
+          "haute_priorité": "Haute priorité",
+          "à_vérifier": "À vérifier",
+          "faux_positif_probable": "Faux positif probable",
+          "critique_conservée": "Critique, maintenue en tête"
+        }
+      },
+      "prev": "Vulnérabilité précédente",
+      "next": "Vulnérabilité suivante",
+      "copyMarkdown": "Copier en Markdown (ticket)"
+    },
+    "diff": {
+      "title": "Avant / après le dernier commit",
+      "subtitle": "Évolution du score et patches proposés par l'IA lors du dernier audit",
+      "previousScore": "Score précédent",
+      "latestScore": "Dernier score",
+      "delta": "Évolution",
+      "points": "{delta} pts",
+      "eliminated": "Vulnérabilités éliminées",
+      "introduced": "Vulnérabilités introduites",
+      "noneEliminated": "Aucune vulnérabilité n'a été éliminée.",
+      "noneIntroduced": "Aucune nouvelle vulnérabilité n'a été introduite.",
+      "firstAudit": "C'est le premier audit de ce dépôt : il n'y a pas d'audit précédent avec lequel comparer.",
+      "patchesTitle": "Patches proposés par l'IA",
+      "selectPatch": "Sélectionnez un patch",
+      "noPatches": "Aucun patch IA n'a été généré lors du dernier audit.",
+      "before": "AVANT",
+      "after": "APRÈS"
+    },
+    "repositories": {
+      "title": "Dépôts connectés",
+      "subtitle": "Chaque scan envoie le dernier commit de la branche suivie au webhook du backend d'audit.",
+      "loading": "Chargement des dépôts…",
+      "loadFailed": "Impossible de charger les dépôts. Vérifiez que le backend d'audit et MongoDB sont démarrés.",
+      "empty": "Aucun dépôt connecté. Connectez-en un ci-dessus pour lancer votre premier scan.",
+      "branch": "Branche {branch}",
+      "findings": "{count, plural, one {# vulnérabilité} other {# vulnérabilités}}",
+      "lastScan": "scanné {time}",
+      "noReport": "Pas encore scanné.",
+      "scan": "Lancer un scan",
+      "starting": "Démarrage…",
+      "scanning": "Scan en cours…",
+      "disconnect": "Déconnecter",
+      "confirmDisconnect": "Déconnecter {name} ? Son historique de scans est supprimé ; les rapports passés sont conservés.",
+      "actionFailed": "L'action a échoué. Vérifiez que le backend d'audit est démarré.",
+      "connect": {
+        "title": "Connecter un dépôt",
+        "subtitle": "Le tableau de bord vérifie que le dépôt et la branche existent avant de les enregistrer. La cible DAST se configure sur le backend d'audit (ZAP_CONTROLLED_TARGET_URL).",
+        "url": "URL du dépôt (https)",
+        "branch": "Branche",
+        "branchPlaceholder": "branche par défaut",
+        "submit": "Connecter",
+        "checking": "Vérification du dépôt…",
+        "failed": "Impossible de connecter le dépôt. Vérifiez que le backend d'audit est démarré.",
+        "privateNote": "Hôtes autorisés : ALLOWED_REPO_HOSTS (par défaut github.com, gitlab.com, bitbucket.org). Dépôts publics uniquement."
+      },
+      "job": {
+        "queued": "En file d'attente",
+        "running": "En cours",
+        "succeeded": "Réussi",
+        "failed": "Échec",
+        "dockerHint": "Docker est-il démarré sur le serveur d'audit ?"
+      },
+      "status": {
+        "backendDown": "Le backend d'audit est injoignable (échec de GET /health). Démarrez-le avant de lancer des scans.",
+        "noSecret": "Scans désactivés : WEBHOOK_HMAC_SECRET n'est pas défini sur le tableau de bord. Mettez la même valeur sur le tableau de bord et sur le backend d'audit."
+      },
+      "history": "Historique et comparaison →"
+    },
+    "export": {
+      "title": "Exporter le dernier audit",
+      "subtitle": "Les fichiers sont générés à partir du rapport enregistré dans MongoDB.",
+      "repository": "Dépôt",
+      "commit": "Commit",
+      "score": "Score",
+      "scanned": "Scanné",
+      "json": "Télécharger le rapport complet (JSON)",
+      "csv": "{count, plural, one {Télécharger # vulnérabilité (CSV)} other {Télécharger # vulnérabilités (CSV)}}",
+      "executive": "Rapport exécutif (PDF)"
+    },
+    "pipeline": {
+      "title": "Pipeline d'audit",
+      "schema": "Schéma du rapport {version}",
+      "findings": "{count, plural, one {# vulnérabilité} other {# vulnérabilités}}",
+      "model": "Modèle {name} v{version}",
+      "status": {
+        "ok": "OK",
+        "partial": "Partiel",
+        "skipped": "Ignoré",
+        "timeout": "Délai dépassé",
+        "failed": "Échec"
+      },
+      "steps": {
+        "clone": "Clone du dépôt",
+        "static": "Semgrep (SAST)",
+        "static_bandit": "Bandit (SAST)",
+        "static_secrets": "Détection de secrets",
+        "static_pip_audit": "pip-audit (dépendances)",
+        "static_npm_audit": "npm audit (dépendances)",
+        "dynamic": "OWASP ZAP (DAST)",
+        "ml": "Détection ML",
+        "ml_prioritization": "Priorisation ML",
+        "correlation": "Corrélation et score",
+        "remediation": "Remédiation IA"
+      },
+      "total": "Total {duration}"
+    },
+    "command": {
+      "hero": {
+        "score": "Score de sécurité",
+        "delta": "{delta} pts depuis l'audit précédent",
+        "firstAudit": "Premier audit de ce dépôt",
+        "scanned": "scanné {time}",
+        "schema": "schéma {version}",
+        "findings": "{count, plural, =0 {Aucune vulnérabilité ouverte} one {# vulnérabilité ouverte} other {# vulnérabilités ouvertes}}",
+        "sources": "SAST {sast} · DAST {dast} · ML {ml}",
+        "verified": "{count} exploitable(s) (vérifiées en DAST)",
+        "notMeaningful": "Score non significatif",
+        "coverageNone": "L'analyse statique principale n'a pas abouti et aucune vulnérabilité n'a été produite : ce score reflète une analyse manquante, pas une application sûre.",
+        "coveragePartial": "Couverture partielle : {completed} moteur(s) d'analyse sur {total} ont abouti. Des vulnérabilités peuvent manquer."
+      },
+      "attack": {
+        "title": "MITRE ATT&CK kill chain",
+        "subtitle": "{reached} tactique(s) sur {total} atteinte(s) par les vulnérabilités. Cliquez sur une technique pour voir ses vulnérabilités.",
+        "none": "Aucune vulnérabilité n'est associée à une technique ATT&CK.",
+        "unmapped": "Techniques sans tactique connue : {list}",
+        "tactics": {
+          "reconnaissance": "Reconnaissance",
+          "resourceDevelopment": "Resource Development",
+          "initialAccess": "Initial Access",
+          "execution": "Execution",
+          "persistence": "Persistence",
+          "privilegeEscalation": "Privilege Escalation",
+          "defenseEvasion": "Defense Evasion",
+          "credentialAccess": "Credential Access",
+          "discovery": "Discovery",
+          "lateralMovement": "Lateral Movement",
+          "collection": "Collection",
+          "commandAndControl": "Command and Control",
+          "exfiltration": "Exfiltration",
+          "impact": "Impact"
+        }
+      },
+      "owasp": {
+        "title": "OWASP Top 10 (2021)",
+        "subtitle": "{hit} catégorie(s) sur 10 touchée(s). Couleur = sévérité la plus haute.",
+        "other": "{count, plural, one {# vulnérabilité est hors} other {# vulnérabilités sont hors}} du Top 10 (API Top 10 ou non classées).",
+        "categories": {
+          "A01": "Broken Access Control",
+          "A02": "Cryptographic Failures",
+          "A03": "Injection",
+          "A04": "Insecure Design",
+          "A05": "Security Misconfiguration",
+          "A06": "Vulnerable and Outdated Components",
+          "A07": "Identification and Authentication Failures",
+          "A08": "Software and Data Integrity Failures",
+          "A09": "Security Logging and Monitoring Failures",
+          "A10": "Server-Side Request Forgery"
+        }
+      },
+      "hotspots": {
+        "title": "Points chauds",
+        "subtitle": "Fichiers classés selon leurs vulnérabilités pondérées par la sévérité",
+        "none": "Aucun fichier vulnérable."
+      },
+      "ml": {
+        "title": "Triage ML",
+        "subtitle": "{count, plural, one {# vulnérabilité notée} other {# vulnérabilités notées}} par le Random Forest du backend",
+        "none": "Ce rapport n'a pas de triage ML (schéma 1.0 ou étape ML ignorée).",
+        "x": "Probabilité de vrai positif",
+        "threshold": "Haute priorité",
+        "model": "{name} v{version} · précision {precision} · rappel {recall}. Le modèle réordonne, il ne masque jamais une vulnérabilité."
+      }
+    },
+    "history": {
+      "back": "← Tous les dépôts",
+      "branch": "Branche {branch}",
+      "audits": "{count, plural, =0 {aucun audit réussi} one {# audit réussi} other {# audits réussis}}",
+      "trend": "Évolution du score de sécurité",
+      "trendSubtitle": "Un point par audit réussi, sur un axe temporel.",
+      "goal": "Seuil des issues GitHub (80)",
+      "noAudit": "Aucun audit réussi pour l'instant : lancez un scan depuis la page Dépôts.",
+      "score": "Score",
+      "compare": "Comparer deux audits",
+      "compareSubtitle": "Vulnérabilités appariées comme dans le comparateur du backend : CWE + fichier + ligne.",
+      "needTwo": "Lancez au moins deux scans réussis pour comparer des audits.",
+      "base": "Audit de référence",
+      "target": "Audit comparé",
+      "bySeverity": "Vulnérabilités ouvertes par sévérité",
+      "introduced": "Nouvelles",
+      "fixed": "Corrigées",
+      "persisting": "Toujours ouvertes",
+      "noneInList": "Aucune",
+      "reportFailed": "Impossible de charger l'un des rapports.",
+      "loadFailed": "Impossible de charger ce dépôt. Il a peut-être été déconnecté.",
+      "scans": "Historique des scans",
+      "col": {
+        "status": "Statut",
+        "commit": "Commit",
+        "score": "Score",
+        "duration": "Durée",
+        "when": "Quand"
+      },
+      "status": {
+        "queued": "En file d'attente",
+        "running": "En cours",
+        "succeeded": "Réussi",
+        "failed": "Échec"
+      }
+    },
+    "report": {
+      "print": "Imprimer / Enregistrer en PDF",
+      "title": "Audit de sécurité applicative",
+      "subtitle": "Synthèse exécutive — analyse statique, dynamique et assistée par ML",
+      "repository": "Dépôt",
+      "commit": "Commit",
+      "date": "Date de l'audit",
+      "schema": "Schéma du rapport",
+      "summary": "Synthèse exécutive",
+      "summaryText": "L'audit de {repo} a relevé {total, plural, =0 {aucune vulnérabilité ouverte} one {# vulnérabilité ouverte} other {# vulnérabilités ouvertes}}, dont {critical} critique(s) et {high} élevée(s). Évaluation du backend : {risk}.",
+      "evolutionText": "Par rapport à l'audit précédent, le score est passé de {previous} à {current} : {fixed} corrigée(s), {introduced} nouvelle(s).",
+      "coverageTitle": "Couverture partielle : certains moteurs n'ont pas abouti, des vulnérabilités peuvent manquer.",
+      "owasp": "OWASP Top 10 (2021)",
+      "owaspOther": "{count} hors du Top 10 (API Top 10 ou non classées).",
+      "attack": "MITRE ATT&CK",
+      "attackNone": "Aucune vulnérabilité associée à une technique ATT&CK.",
+      "hotspots": "Fichiers les plus touchés",
+      "priority": "Vulnérabilités prioritaires (critiques et élevées) : {count}",
+      "priorityNone": "Aucune vulnérabilité critique ou élevée.",
+      "more": "…et {count} autre(s) dans le tableau de bord.",
+      "patches": "Remédiation IA : {generated} patch(es) généré(s), {failed} en échec.",
+      "col": {
+        "severity": "Sévérité",
+        "cwe": "Faiblesse",
+        "location": "Emplacement",
+        "engine": "Outil",
+        "ml": "Vrai positif (ML)"
+      },
+      "methodology": "Méthodologie",
+      "methodologyText": "Analyse statique du commit audité (Semgrep, Bandit, détection de secrets, audit des dépendances), analyse dynamique (OWASP ZAP) quand une cible est configurée, corrélation avec l'OWASP Top 10 et MITRE ATT&CK, calcul du score, puis priorisation ML non destructive (Random Forest + SHAP : elle réordonne les vulnérabilités sans jamais en masquer). Versions des moteurs et du modèle ci-dessous.",
+      "generated": "Généré par Vigil à partir du rapport d'audit enregistré ({time}).",
+      "notMeaningful": "Attention : l'analyse statique principale n'a pas abouti et aucune vulnérabilité n'a été produite. Le score ci-dessus reflète une analyse manquante, pas une application sûre ; relancez l'audit une fois les moteurs disponibles."
+    }
+  },
+  "auth": {
+    "signinTitle": "Connexion",
+    "signinSubtitle": "Accédez à vos dépôts et à vos rapports d'audit.",
+    "signupTitle": "Créer votre compte",
+    "signupSubtitle": "Vos dépôts et vos rapports restent privés à votre compte.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins {min} caractères.",
+    "signinSubmit": "Se connecter",
+    "signupSubmit": "Créer le compte",
+    "pending": "Patientez…",
+    "noAccount": "Pas encore de compte ?",
+    "signupLink": "En créer un",
+    "haveAccount": "Déjà un compte ?",
+    "signinLink": "Se connecter",
+    "failed": "Une erreur est survenue. Réessayez.",
+    "unreachable": "Le serveur est injoignable. Vérifiez qu'il est démarré.",
+    "signout": "Se déconnecter"
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "placeholder": "Tapez un CWE, une technique, un fichier, une catégorie OWASP ou une commande…",
+    "empty": "Aucun résultat.",
+    "indexed": "{count, plural, one {# vulnérabilité indexée} other {# vulnérabilités indexées}}",
+    "groups": {
+      "navigate": "Navigation",
+      "actions": "Actions",
+      "vulnerabilities": "Vulnérabilités"
+    },
+    "nav": {
+      "overview": "Centre de commandes",
+      "vulnerabilities": "Vulnérabilités",
+      "patches": "Patches IA",
+      "repositories": "Dépôts",
+      "export": "Export",
+      "report": "Rapport exécutif (impression / PDF)"
+    },
+    "actions": {
+      "scan": "Lancer un scan…",
+      "critical": "Afficher les vulnérabilités critiques",
+      "theme": "Basculer thème sombre / clair",
+      "signout": "Se déconnecter"
+    },
+    "keys": {
+      "move": "naviguer",
+      "open": "ouvrir",
+      "close": "fermer"
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "Vigil — audit de sécurité applicative",
+      "description": "Connectez un dépôt Git et obtenez un audit SAST, DAST et triage ML, corrélé à l'OWASP Top 10 et à MITRE ATT&CK, avec un patch proposé par l'IA."
+    },
+    "nav": {
+      "about": "Fonctionnement",
+      "features": "Fonctionnalités",
+      "faq": "Questions",
+      "signin": "Se connecter",
+      "signup": "Commencer"
+    },
+    "hero": {
+      "title": "Auditez vos dépôts. Sans bruit.",
+      "lede": "Connectez un dépôt Git, lancez un scan : analyse statique et dynamique, triage ML, corrélation à l'OWASP Top 10 et à MITRE ATT&CK, et un patch proposé par l'IA pour chaque vulnérabilité prioritaire.",
+      "primary": "Créer un compte",
+      "secondary": "Ouvrir le tableau de bord",
+      "previewPath": "vigil / pipeline d'audit",
+      "previewNote": "Ce que fait chaque scan",
+      "col": {
+        "step": "Étape",
+        "engine": "Moteur",
+        "output": "Ce qu'il produit"
+      },
+      "rows": {
+        "clone": {
+          "step": "Clone",
+          "engine": "git",
+          "output": "Le commit exact de la branche suivie"
+        },
+        "sast": {
+          "step": "SAST",
+          "engine": "Semgrep · Bandit · secrets",
+          "output": "Failles dans le code et secrets exposés"
+        },
+        "deps": {
+          "step": "Dépendances",
+          "engine": "npm audit · pip-audit",
+          "output": "Paquets vulnérables (CVE)"
+        },
+        "dast": {
+          "step": "DAST",
+          "engine": "OWASP ZAP",
+          "output": "Failles observées sur l'application déployée"
+        },
+        "ml": {
+          "step": "Triage ML",
+          "engine": "Random Forest + SHAP",
+          "output": "Probabilité de vrai positif, sans rien masquer"
+        },
+        "fix": {
+          "step": "Remédiation",
+          "engine": "LLM",
+          "output": "Patch au format diff et étapes de validation"
+        }
+      }
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "lede": "Trois étapes, du dépôt au premier rapport.",
+      "steps": {
+        "s1": {
+          "step": "Étape 1",
+          "title": "Connectez votre dépôt",
+          "detail": "Collez l'URL https du dépôt. Vigil vérifie que le dépôt et la branche existent avant de les enregistrer."
+        },
+        "s2": {
+          "step": "Étape 2",
+          "title": "Lancez un scan",
+          "detail": "Le dernier commit de la branche est envoyé au backend d'audit par un webhook signé (HMAC). Le statut s'affiche en direct."
+        },
+        "s3": {
+          "step": "Étape 3",
+          "title": "Triez et corrigez",
+          "detail": "Centre de commandes, triage au clavier, patches IA, comparaison entre audits et rapport exécutif à imprimer en PDF."
+        }
+      }
+    },
+    "features": {
+      "title": "Pensé pour les analystes sécurité.",
+      "lede": "Des données réelles, présentées pour décider vite.",
+      "items": {
+        "f1": {
+          "title": "Des moteurs complémentaires",
+          "description": "Analyse statique (Semgrep, Bandit, détection de secrets), audit des dépendances (npm audit, pip-audit) et analyse dynamique (OWASP ZAP) quand une cible est configurée."
+        },
+        "f2": {
+          "title": "Relié aux référentiels",
+          "description": "Chaque vulnérabilité est rattachée à un CWE, à une catégorie de l'OWASP Top 10 et à une technique MITRE ATT&CK. Score de 0 à 100 et évolution d'un audit à l'autre."
+        },
+        "f3": {
+          "title": "Un triage ML qui ne cache rien",
+          "description": "Un modèle Random Forest expliqué par SHAP estime la probabilité de vrai positif. Il réordonne les vulnérabilités sans jamais en masquer une, et une vulnérabilité critique reste en tête."
+        },
+        "f4": {
+          "title": "Honnête sur la couverture",
+          "description": "Si un moteur n'aboutit pas, Vigil le signale et indique quand le score n'est pas significatif. Exports JSON, CSV, Markdown par vulnérabilité, et rapport exécutif PDF."
+        }
+      }
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "lede": "L'essentiel pour bien démarrer.",
+      "items": {
+        "q1": {
+          "q": "Peut-on héberger Vigil soi-même ?",
+          "a": "Oui. Le backend d'audit (FastAPI, MongoDB, Docker pour Semgrep et ZAP) et le tableau de bord (Next.js) tournent sur vos propres machines."
+        },
+        "q2": {
+          "q": "Quels dépôts peut-on auditer ?",
+          "a": "Des dépôts Git publics accessibles en https, sur github.com, gitlab.com ou bitbucket.org par défaut (liste configurable avec ALLOWED_REPO_HOSTS). Les dépôts privés ne sont pas encore pris en charge."
+        },
+        "q3": {
+          "q": "Peut-on exporter les résultats ?",
+          "a": "Oui : le rapport complet en JSON, les vulnérabilités en CSV, chaque vulnérabilité en Markdown pour un ticket, et un rapport exécutif imprimable en PDF."
+        },
+        "q4": {
+          "q": "Mes données sont-elles isolées ?",
+          "a": "Chaque compte ne voit que ses propres dépôts et rapports. Les mots de passe sont hachés (scrypt) et la session est conservée dans un cookie HttpOnly."
+        }
+      }
+    },
+    "footer": {
+      "dashboard": "Tableau de bord",
+      "signin": "Se connecter",
+      "signup": "Créer un compte",
+      "tagline": "Vigil — audit de sécurité applicative : SAST · DAST · MITRE ATT&CK · remédiation IA."
+    }
+  },
+  "pages": {
+    "overview": {
+      "title": "Centre de commandes",
+      "description": "Score, kill chain MITRE ATT&CK, OWASP Top 10, triage ML et pipeline du dernier audit."
+    },
+    "vulnerabilities": {
+      "title": "Vulnérabilités",
+      "description": "Liste filtrable des vulnérabilités du dernier audit, avec patches proposés par l'IA."
+    },
+    "diff": {
+      "title": "Patches IA",
+      "description": "Évolution du score avant et après le dernier commit, et patches proposés par l'IA."
+    },
+    "repositories": {
+      "title": "Dépôts",
+      "description": "Connectez des dépôts Git et lancez des audits de sécurité."
+    },
+    "history": {
+      "title": "Historique du dépôt",
+      "description": "Évolution du score et comparaison entre deux audits d'un dépôt."
+    },
+    "export": {
+      "title": "Export",
+      "description": "Téléchargez le dernier rapport d'audit en JSON ou ses vulnérabilités en CSV."
+    },
+    "report": {
+      "title": "Rapport exécutif",
+      "description": "Synthèse exécutive imprimable du dernier audit (enregistrement en PDF depuis la boîte d'impression)."
+    },
+    "signin": {
+      "title": "Connexion"
+    },
+    "signup": {
+      "title": "Créer un compte"
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Cette page n'existe pas."
+    },
+    "app": {
+      "title": "Vigil — audit de sécurité applicative",
+      "description": "Audits de sécurité de dépôts Git : Semgrep, OWASP ZAP, corrélation MITRE ATT&CK et patches proposés par l'IA."
+    }
+  }
+}

@@ -1,152 +1,356 @@
 "use client";
 
+import Label from "@/components/form/Label";
+import Input from "@/components/form/input/InputField";
 import Badge from "@/components/ui/badge/Badge";
-import React, { useState } from "react";
+import Button from "@/components/ui/button/Button";
+import { Link } from "@/i18n/navigation";
+import {
+  isActive,
+  type Repository,
+  RepositoryRequestError,
+  type ScanJob,
+  useRepositories,
+} from "@/hooks/useRepositories";
+import { formatRelativeTime, shortSha } from "@/utils/audit/format";
+import type { RiskLevel } from "@/utils/audit/types";
+import { useLocale, useTranslations } from "next-intl";
+import React, { useEffect, useState } from "react";
 
-type Repo = {
-  id: string;
-  name: string;
-  branch: string;
-  status: "Secure" | "Action Required" | "Scanning";
-  lastScan: string;
-  vulnerabilitiesCount: number;
-  framework: string;
-};
+const RISK_COLORS = {
+  critical: "error",
+  high: "warning",
+  moderate: "info",
+  low: "success",
+  unknown: "light",
+} as const satisfies Record<RiskLevel, "error" | "warning" | "info" | "success" | "light">;
 
-const initialRepos: Repo[] = [
-  {
-    id: "repo-1",
-    name: "acme-corp/auth-service",
-    branch: "main",
-    status: "Action Required",
-    lastScan: "10 mins ago",
-    vulnerabilitiesCount: 3,
-    framework: "Node.js / Express",
-  },
-  {
-    id: "repo-2",
-    name: "acme-corp/billing-api",
-    branch: "master",
-    status: "Secure",
-    lastScan: "1 hour ago",
-    vulnerabilitiesCount: 0,
-    framework: "Next.js App Router",
-  },
-  {
-    id: "repo-3",
-    name: "acme-corp/user-portal-frontend",
-    branch: "main",
-    status: "Secure",
-    lastScan: "3 hours ago",
-    vulnerabilitiesCount: 0,
-    framework: "React 19 / TypeScript",
-  },
-  {
-    id: "repo-4",
-    name: "acme-corp/payment-gateway",
-    branch: "staging",
-    status: "Action Required",
-    lastScan: "Yesterday",
-    vulnerabilitiesCount: 2,
-    framework: "Go / Microservice",
-  },
-];
+const STATUS_COLORS = {
+  queued: "light",
+  running: "info",
+  succeeded: "success",
+  failed: "error",
+} as const;
 
-export function RepositoriesList() {
-  const [repos, setRepos] = useState<Repo[]>(initialRepos);
-  const [scanningId, setScanningId] = useState<string | null>(null);
+function asRisk(value: string): RiskLevel {
+  return value in RISK_COLORS ? (value as RiskLevel) : "unknown";
+}
 
-  const handleScan = (id: string) => {
-    setScanningId(id);
-    setTimeout(() => {
-      setRepos((prev) =>
-        prev.map((r) =>
-          r.id === id
-            ? { ...r, status: "Secure", lastScan: "Just now", vulnerabilitiesCount: 0 }
-            : r
-        )
-      );
-      setScanningId(null);
-    }, 2000);
+/** Only plain https links are rendered as links. */
+function safeHttpsUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" ? `${parsed.origin}${parsed.pathname}` : null;
+  } catch {
+    return null;
+  }
+}
+
+function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof RepositoryRequestError && error.message ? error.message : fallback;
+}
+
+function ConnectRepositoryForm({
+  onConnect,
+}: {
+  onConnect: (input: { url: string; branch: string }) => Promise<void>;
+}) {
+  const t = useTranslations("security.repositories.connect");
+  const [url, setUrl] = useState("");
+  const [branch, setBranch] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!url.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await onConnect({ url: url.trim(), branch });
+      setUrl("");
+      setBranch("");
+    } catch (err) {
+      setError(errorMessage(err, t("failed")));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <form
+      onSubmit={submit}
+      className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3"
+    >
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">{t("title")}</h3>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
+
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[3fr_1fr]">
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Monitored Repositories
-          </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Integrated CI/CD security vulnerability scanners
+          <Label htmlFor="repo-url">{t("url")}</Label>
+          <Input
+            id="repo-url"
+            type="url"
+            required
+            placeholder="https://github.com/org/repo"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+        <div>
+          <Label htmlFor="repo-branch">{t("branch")}</Label>
+          <Input
+            id="repo-branch"
+            placeholder={t("branchPlaceholder")}
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-error-600 dark:text-error-400">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-5 flex items-center gap-3">
+        <Button type="submit" size="sm" disabled={submitting || !url.trim()}>
+          {submitting ? t("checking") : t("submit")}
+        </Button>
+        <p className="text-xs text-gray-400">{t("privateNote")}</p>
+      </div>
+    </form>
+  );
+}
+
+/** Live elapsed time of a running scan (the backend webhook gives no progress). */
+function Elapsed({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000));
+  return (
+    <span className="font-mono tabular-nums">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
+function JobStatus({ job }: { job: ScanJob }) {
+  const t = useTranslations("security.repositories.job");
+  const locale = useLocale();
+  const when = formatRelativeTime(job.finishedAt ?? job.startedAt ?? job.createdAt, locale);
+
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+        <Badge size="sm" color={STATUS_COLORS[job.status]}>
+          {t(job.status)}
+        </Badge>
+        {job.commitSha && <span className="font-mono">{shortSha(job.commitSha)}</span>}
+        {isActive(job) ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
+            <Elapsed since={job.startedAt ?? job.createdAt} />
+          </span>
+        ) : (
+          when && <span>{when}</span>
+        )}
+      </div>
+      {job.status === "failed" && job.error && (
+        <p className="text-xs break-words text-error-600 dark:text-error-400">
+          {job.error}
+          {/docker/i.test(job.error) && <> — {t("dockerHint")}</>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function RepositoryCard({
+  repository,
+  onScan,
+  onDisconnect,
+}: {
+  repository: Repository;
+  onScan: (id: string) => Promise<void>;
+  onDisconnect: (id: string) => Promise<void>;
+}) {
+  const t = useTranslations("security.repositories");
+  const tRisk = useTranslations("security.risk");
+  const locale = useLocale();
+  const [pending, setPending] = useState<"scan" | "disconnect" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const link = safeHttpsUrl(repository.url);
+  const report = repository.latestReport;
+  const job = repository.latestJob;
+  const scanning = isActive(job);
+
+  const run = async (action: "scan" | "disconnect") => {
+    if (action === "disconnect" && !window.confirm(t("confirmDisconnect", { name: repository.name }))) {
+      return;
+    }
+    setPending(action);
+    setError(null);
+    try {
+      await (action === "scan" ? onScan(repository.id) : onDisconnect(repository.id));
+    } catch (err) {
+      setError(errorMessage(err, t("actionFailed")));
+    } finally {
+      setPending(null);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h4 className="truncate font-semibold text-gray-800 dark:text-white">
+            {link ? (
+              <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-brand-500">
+                {repository.name}
+              </a>
+            ) : (
+              repository.name
+            )}
+          </h4>
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+            {t("branch", { branch: repository.branch })}
+
           </p>
         </div>
-        <button
-          onClick={() => handleScan(repos[0].id)}
-          className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-medium text-white hover:bg-brand-600 transition"
+        {report && (
+          <Badge color={RISK_COLORS[asRisk(report.riskLevel)]}>{tRisk(asRisk(report.riskLevel))}</Badge>
+        )}
+      </div>
+
+      <div className="rounded-xl bg-gray-50 px-4 py-3 text-sm dark:bg-white/3">
+        {report ? (
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-gray-600 dark:text-gray-300">
+            <span>
+              <span className="text-xl font-semibold text-gray-800 dark:text-white/90">{report.score}</span>
+              /100
+            </span>
+            <span>{t("findings", { count: report.totalFindings })}</span>
+            <span className="font-mono text-xs">{shortSha(report.commitSha)}</span>
+            {formatRelativeTime(report.createdAt, locale) && (
+              <span className="text-xs text-gray-500">
+                {t("lastScan", { time: formatRelativeTime(report.createdAt, locale) ?? "" })}
+              </span>
+            )}
+          </div>
+        ) : (
+          <p className="text-gray-500 dark:text-gray-400">{t("noReport")}</p>
+        )}
+      </div>
+
+      {job && <JobStatus job={job} />}
+      {error && (
+        <p role="alert" className="text-xs text-error-600 dark:text-error-400">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+        <Button size="sm" onClick={() => void run("scan")} disabled={scanning || pending !== null}>
+          {scanning ? t("scanning") : pending === "scan" ? t("starting") : t("scan")}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void run("disconnect")}
+          disabled={scanning || pending !== null}
         >
-          Scan All Repositories
-        </button>
+          {t("disconnect")}
+        </Button>
+        <Link
+          href={`/security/repositories/${repository.id}`}
+          className="ms-auto text-theme-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
+        >
+          {t("history")}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function IntegrationStatus() {
+  const t = useTranslations("security.repositories.status");
+  const [status, setStatus] = useState<{ backend: "up" | "down"; webhookSecret: boolean } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/status", { signal: controller.signal, cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { backend?: unknown; webhookSecret?: unknown } | null) => {
+        if (body && (body.backend === "up" || body.backend === "down")) {
+          setStatus({ backend: body.backend, webhookSecret: body.webhookSecret === true });
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  if (!status || (status.backend === "up" && status.webhookSecret)) return null;
+  return (
+    <div role="status" className="rounded-2xl border border-warning-200 bg-warning-50 px-5 py-4 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300">
+      {status.backend === "down" && <p>{t("backendDown")}</p>}
+      {!status.webhookSecret && <p>{t("noSecret")}</p>}
+    </div>
+  );
+}
+
+export function RepositoriesList() {
+  const t = useTranslations("security.repositories");
+  const tState = useTranslations("security.state");
+  const { state, reload, connect, scan, disconnect } = useRepositories();
+
+  return (
+    <div className="space-y-6">
+      <IntegrationStatus />
+      <ConnectRepositoryForm onConnect={connect} />
+
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">{t("title")}</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
+        </div>
+        <Button size="sm" variant="outline" onClick={() => void reload()}>
+          {tState("refresh")}
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {repos.map((repo) => {
-          const isScanning = scanningId === repo.id;
-          return (
-            <div
-              key={repo.id}
-              className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs dark:border-gray-800 dark:bg-white/3 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-5 w-5 text-gray-700 dark:text-gray-300" fill="currentColor" viewBox="0 0 24 24">
-                      <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                    </svg>
-                    <h4 className="font-semibold text-gray-800 dark:text-white">
-                      {repo.name}
-                    </h4>
-                  </div>
-                  <Badge
-                    variant="light"
-                    color={
-                      isScanning
-                        ? "info"
-                        : repo.status === "Secure"
-                        ? "success"
-                        : "error"
-                    }
-                  >
-                    {isScanning ? "Scanning..." : repo.status}
-                  </Badge>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
-                  <span className="rounded bg-gray-100 px-2 py-0.5 font-mono dark:bg-gray-800">
-                    branch: {repo.branch}
-                  </span>
-                  <span className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-800">
-                    {repo.framework}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-gray-800">
-                <span className="text-xs text-gray-400">
-                  Last scan: {repo.lastScan}
-                </span>
-                <button
-                  onClick={() => handleScan(repo.id)}
-                  disabled={isScanning}
-                  className="text-xs font-medium text-brand-500 hover:text-brand-600 disabled:opacity-50"
-                >
-                  {isScanning ? "Running AST..." : "Run Security Scan"}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {state.status === "loading" && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t("loading")}</p>
+      )}
+      {state.status === "error" && (
+        <div className="rounded-2xl border border-error-200 bg-error-50 px-5 py-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400">
+          {t("loadFailed")}
+        </div>
+      )}
+      {state.status === "ready" && state.repositories.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-gray-300 px-5 py-10 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+          {t("empty")}
+        </div>
+      )}
+      {state.status === "ready" && state.repositories.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {state.repositories.map((repository) => (
+            <RepositoryCard
+              key={repository.id}
+              repository={repository}
+              onScan={scan}
+              onDisconnect={disconnect}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

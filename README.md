@@ -57,6 +57,18 @@ To run the production build locally:
 npm run start
 ```
 
+## Connecting to the audit backend
+
+The security pages (`/security/*`) read the latest report of the FastAPI audit backend.
+
+1. Start the backend (default `http://127.0.0.1:8000`).
+2. Create `.env.local` from `.env.example` and set `AUDIT_API_URL` if the backend runs elsewhere.
+3. Run `npm run dev` and open `/security`.
+
+The browser never talks to the backend directly: it calls the Next.js route `GET /api/audit/latest`, which proxies `GET /api/reports/latest` server-side. The backend URL stays private, no CORS configuration is needed, the GitHub webhook endpoint is never exposed, and backend error details are never forwarded.
+
+Limits of the current backend contract: only the latest report is available (no history, no repository list), so the dashboard shows a single repository and a before/after comparison against the previous audit only.
+
 ## Project Structure
 
 ```text

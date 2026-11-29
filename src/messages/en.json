@@ -1,872 +1,623 @@
 {
-  "common": {
-    "home": "Home",
-    "edit": "Edit",
-    "close": "Close",
-    "saveChanges": "Save Changes",
-    "viewMore": "View More",
-    "delete": "Delete",
-    "filter": "Filter",
-    "seeAll": "See all"
-  },
   "sidebar": {
     "groups": {
-      "menu": "Menu",
-      "support": "Support",
-      "others": "Others"
-    },
-    "badges": {
-      "new": "new",
-      "pro": "pro"
+      "audit": "Audit",
+      "configuration": "Configuration"
     },
     "items": {
-      "dashboard": "Dashboard",
-      "security": "Security Audit",
-      "securityOverview": "Overview",
-      "securityVulnerabilities": "Vulnerabilities",
-      "securityRepositories": "Repositories",
-      "securityDiffViewer": "Diff Viewer",
-      "securitySettings": "Settings",
-      "ecommerceHome": "Ecommerce",
-      "analytics": "Analytics",
-      "marketing": "Marketing",
-      "crm": "CRM",
-      "stocks": "Stocks",
-      "saas": "SaaS",
-      "logistics": "Logistics",
-      "ai": "AI",
-      "sales": "Sales",
-      "finance": "Finance",
-      "aiAssistant": "AI Assistant",
-      "textGenerator": "Text Generator",
-      "imageGenerator": "Image Generator",
-      "codeGenerator": "Code Generator",
-      "videoGenerator": "Video Generator",
-      "aiSettings": "AI Settings",
-      "ecommerce": "E-commerce",
-      "products": "Products",
-      "addProduct": "Add Product",
-      "billing": "Billing",
-      "invoices": "Invoices",
-      "singleInvoice": "Single Invoice",
-      "createInvoice": "Create Invoice",
-      "transactions": "Transactions",
-      "singleTransaction": "Single Transaction",
-      "calendar": "Calendar",
-      "userProfile": "User Profile",
-      "task": "Task",
-      "taskList": "List",
-      "kanban": "Kanban",
-      "forms": "Forms",
-      "formElements": "Form Elements",
-      "formLayout": "Form Layout",
-      "tables": "Tables",
-      "basicTables": "Basic Tables",
-      "dataTables": "Data Tables",
-      "pages": "Pages",
-      "fileManager": "File Manager",
-      "pricingTables": "Pricing Tables",
-      "faq": "FAQ",
-      "apiKeys": "API Keys",
-      "integrations": "Integrations",
-      "blankPage": "Blank Page",
-      "error404": "404 Error",
-      "error500": "500 Error",
-      "error503": "503 Error",
-      "comingSoon": "Coming Soon",
-      "maintenance": "Maintenance",
-      "successPage": "Success",
-      "layouts": "Layouts",
-      "layoutOne": "Layout One",
-      "layoutTwo": "Layout Two",
-      "layoutThree": "Layout Three",
-      "layoutFour": "Layout Four",
-      "layoutFive": "Layout Five",
-      "layoutSix": "Layout Six",
-      "charts": "Charts",
-      "lineChart": "Line Chart",
-      "barChart": "Bar Chart",
-      "pieChart": "Pie Chart",
-      "radarChart": "Radar Chart",
-      "radialChart": "Radial Chart",
-      "maps": "Maps",
-      "mapsGoogle": "Maps",
-      "vectorMap": "Vector Map",
-      "uiElements": "UI Elements",
-      "alerts": "Alerts",
-      "avatar": "Avatar",
-      "badge": "Badge",
-      "breadcrumb": "Breadcrumb",
-      "buttons": "Buttons",
-      "buttonsGroup": "Buttons Group",
-      "cards": "Cards",
-      "carousel": "Carousel",
-      "dropdowns": "Dropdowns",
-      "images": "Images",
-      "links": "Links",
-      "listView": "List",
-      "modals": "Modals",
-      "notificationUi": "Notification",
-      "pagination": "Pagination",
-      "popovers": "Popovers",
-      "progressbar": "Progressbar",
-      "ribbons": "Ribbons",
-      "spinners": "Spinners",
-      "tabs": "Tabs",
-      "tooltips": "Tooltips",
-      "videos": "Videos",
-      "authentication": "Authentication",
-      "signIn": "Sign In",
-      "signUp": "Sign Up",
-      "resetPassword": "Reset Password",
-      "twoStepVerification": "Two Step Verification",
-      "chat": "Chat",
-      "supportMenu": "Support",
-      "supportList": "Support List",
-      "supportReply": "Support Reply",
-      "email": "Email",
-      "inbox": "Inbox",
-      "inboxDetails": "Details"
+      "overview": "Command center",
+      "vulnerabilities": "Vulnerabilities",
+      "diffViewer": "AI patches",
+      "repositories": "Repositories",
+      "settings": "Export",
+      "report": "Executive report"
     },
-    "widget": {
-      "title": "Tailwind CSS Dashboard",
-      "description": "Clean Next.js Admin Template with responsive UI components and pages.",
-      "purchasePlan": "Learn More"
+    "status": {
+      "title": "Latest audit",
+      "score": "Security score",
+      "loading": "Loading the latest audit…",
+      "noAudit": "No audit yet",
+      "unavailable": "Audit backend unavailable"
     }
   },
   "header": {
-    "searchPlaceholder": "Search or type command...",
     "toggleSidebar": "Toggle Sidebar",
-    "notifications": {
-      "title": "Notification",
-      "requestsPermission": "requests permission to change",
-      "project": "Project",
-      "minAgo": "{count} min ago",
-      "hrAgo": "{count} hr ago",
-      "viewAll": "View All Notifications"
-    }
-  },
-  "userDropdown": {
-    "editProfile": "Edit profile",
-    "accountSettings": "Account settings",
-    "support": "Support",
-    "language": "Language",
-    "signOut": "Sign out"
-  },
-  "ecommerce": {
-    "title": "E-commerce Dashboard",
-    "metrics": {
-      "customers": "Customers",
-      "orders": "Orders"
-    },
-    "months": {
-      "jan": "Jan",
-      "feb": "Feb",
-      "mar": "Mar",
-      "apr": "Apr",
-      "may": "May",
-      "jun": "Jun",
-      "jul": "Jul",
-      "aug": "Aug",
-      "sep": "Sep",
-      "oct": "Oct",
-      "nov": "Nov",
-      "dec": "Dec"
-    },
-    "monthlySales": {
-      "title": "Monthly Sales",
-      "series": "Sales"
-    },
-    "monthlyTarget": {
-      "title": "Monthly Target",
-      "subtitle": "Target you’ve set for each month",
-      "earned": "You earn {amount} today, it's higher than last month. Keep up your good work!",
-      "target": "Target",
-      "revenue": "Revenue",
-      "today": "Today"
-    },
-    "statistics": {
-      "title": "Statistics",
-      "subtitle": "Target you've set for each month",
-      "sales": "Sales",
-      "revenue": "Revenue",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually",
-      "selectDateRange": "Select date range"
-    },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "products": "Products",
-      "category": "Category",
-      "price": "Price",
-      "status": "Status",
-      "variants": "{count, plural, one {# Variant} other {# Variants}}",
-      "categories": {
-        "laptop": "Laptop",
-        "watch": "Watch",
-        "smartphone": "SmartPhone",
-        "electronics": "Electronics",
-        "accessories": "Accessories"
-      },
-      "statuses": {
-        "delivered": "Delivered",
-        "pending": "Pending",
-        "canceled": "Canceled"
-      }
-    },
-    "demographic": {
-      "title": "Customers Demographic",
-      "subtitle": "Number of customer based on country",
-      "customers": "{count} Customers",
-      "usa": "USA",
-      "france": "France"
-    }
-  },
-  "analytics": {
-    "metrics": {
-      "uniqueVisitors": "Unique Visitors",
-      "totalPageviews": "Total Pageviews",
-      "bounceRate": "Bounce Rate",
-      "visitDuration": "Visit Duration",
-      "vsLastMonth": "Vs last month"
-    },
-    "barChart": {
-      "title": "Analytics",
-      "subtitle": "Visitor analytics of last 30 days"
-    },
-    "topChannels": {
-      "title": "Top Channels",
-      "source": "Source",
-      "visitors": "Visitors",
-      "channelsReport": "Channels Report"
-    },
-    "topPages": {
-      "title": "Top Pages",
-      "source": "Source",
-      "pageview": "Pageview",
-      "channelsReport": "Channels Report"
-    },
-    "activeUsers": {
-      "title": "Active Users",
-      "liveVisitors": "Live visitors",
-      "avgDaily": "Avg, Daily",
-      "avgWeekly": "Avg, Weekly",
-      "avgMonthly": "Avg, Monthly"
-    },
-    "acquisitionChannels": {
-      "title": "Acquisition Channels"
-    },
-    "session": {
-      "title": "Sessions By Device"
-    },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "products": "Products",
-      "category": "Category",
-      "country": "Country",
-      "cr": "CR",
-      "value": "Value",
-      "categories": {
-        "uiKits": "UI Kits",
-        "templates": "Templates",
-        "saas": "SaaS"
-      },
-      "crDashboard": "Dashboard"
-    }
+    "palette": "Search vulnerabilities, CWE, MITRE, files… or jump anywhere",
+    "home": "Home"
   },
   "notFound": {
     "error": "ERROR",
     "message": "We can’t seem to find the page you are looking for!",
     "backHome": "Back to Home Page"
   },
-  "marketing": {
-    "metrics": {
-      "avgClientRating": "Avg. Client Rating",
-      "instagramFollowers": "Instagram Followers",
-      "totalRevenue": "Total Revenue",
-      "vsLastMonth": "Vs last month"
+  "security": {
+    "state": {
+      "loading": "Loading the latest audit…",
+      "emptyTitle": "No audit yet",
+      "emptyBody": "Connect a repository on the Repositories page, then run a scan to get your first audit.",
+      "errorTitle": "Unable to load the audit report",
+      "errorUnreachable": "The audit backend is unreachable. Check that it is running and that AUDIT_API_URL is correct.",
+      "errorTimeout": "The audit backend took too long to answer.",
+      "errorBackend": "The audit backend returned an error.",
+      "errorInvalid": "The audit report has an unexpected format.",
+      "retry": "Retry",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing…"
     },
-    "impressionChart": {
-      "title": "Impression & Data Traffic",
-      "totalRevenue": "Total Revenue",
-      "sales": "Sales",
-      "revenue": "Revenue"
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info"
     },
-    "featuredCampaign": {
-      "title": "Featured Campaigns",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "products": "Products",
-      "campaign": "Campaign",
-      "status": "Status",
-      "adsCampaign": "Ads campaign",
-      "campaigns": {
-        "growBrand": "Grow your brand by...",
-        "betterIdeas": "Make Better Ideas...",
-        "increaseTraffic": "Increase your website tra..."
+    "risk": {
+      "critical": "Critical risk",
+      "high": "High risk",
+      "moderate": "Moderate risk",
+      "low": "Low risk",
+      "unknown": "Unknown risk"
+    },
+    "activity": {
+      "title": "Threat activity",
+      "subtitleCompared": "Changes since the previous audit",
+      "subtitleOpen": "Most severe open vulnerabilities",
+      "detected": "detected {time}",
+      "viewAll": "View all",
+      "empty": "Nothing to report.",
+      "uncategorized": "Uncategorized",
+      "columns": {
+        "cwe": "CWE",
+        "threat": "Threat",
+        "location": "Location",
+        "severity": "Severity",
+        "status": "Status"
       },
-      "statuses": {
-        "success": "Success",
-        "pending": "Pending",
+      "status": {
+        "new": "New",
+        "resolved": "Resolved",
+        "open": "Open"
+      }
+    },
+    "vulnerabilities": {
+      "searchPlaceholder": "Search by CWE, OWASP, MITRE, rule, tool or file…",
+      "severityLabel": "Severity",
+      "allSeverities": "All severities",
+      "none": "No vulnerability found in the latest audit.",
+      "noMatch": "No vulnerability matches your filters.",
+      "columns": {
+        "vulnerability": "Vulnerability",
+        "standards": "Standards",
+        "severity": "Severity",
+        "location": "Location",
+        "action": "Action"
+      },
+      "scoreImpact": "-{points} pts",
+      "viewFix": "View AI fix",
+      "patchFailed": "Patch failed",
+      "viewDetails": "View details",
+      "shown": "Showing {shown} of {total}",
+      "showMore": "Show {count} more",
+      "source": {
+        "static": "SAST",
+        "dynamic": "DAST",
+        "ml": "ML"
+      },
+      "sourceFilter": "Filter by engine",
+      "chips": {
+        "all": "All",
+        "static": "SAST",
+        "dynamic": "DAST",
+        "ml": "ML",
+        "verified": "Exploitable"
+      },
+      "shortcuts": "j / k to move · Enter to open · / to search · Ctrl K for everything"
+    },
+    "drawer": {
+      "close": "Close",
+      "cwe": "CWE",
+      "owasp": "OWASP Top 10",
+      "mitre": "MITRE ATT&CK",
+      "tactic": "Tactic: {tactic}",
+      "unknown": "Not mapped",
+      "target": "Location",
+      "aiPatch": "AI patch",
+      "patchStatus": {
+        "generated": "Generated",
+        "failed": "Failed",
+        "none": "None"
+      },
+      "explanation": "Explanation",
+      "patch": "Proposed patch",
+      "patchFailedBody": "The AI could not produce a patch for this vulnerability.",
+      "noPatchLow": "Patches are only generated for critical, high and medium vulnerabilities.",
+      "noPatch": "No patch is available for this vulnerability.",
+      "validation": "How to validate",
+      "copyPatch": "Copy patch",
+      "copied": "Copied",
+      "engine": "Engine",
+      "source": {
+        "static": "Static analysis (SAST)",
+        "dynamic": "Dynamic analysis (DAST)",
+        "ml": "Machine learning"
+      },
+      "phase": {
+        "baseline": "passive baseline",
+        "active": "active scan"
+      },
+      "confidence": "Scanner confidence",
+      "detection": "SAST / DAST correlation",
+      "verified": "Exploitable (verified dynamically)",
+      "finding": "Scanner finding",
+      "ml": {
+        "title": "ML triage",
+        "probability": "{value}% likely true positive",
+        "protected": "Critical — never demoted",
+        "note": "Random Forest + SHAP. The model only reorders findings: it never hides or removes one. Values are SHAP contributions.",
+        "labels": {
+          "haute_priorité": "High priority",
+          "à_vérifier": "To review",
+          "faux_positif_probable": "Likely false positive",
+          "critique_conservée": "Critical, kept on top"
+        }
+      },
+      "prev": "Previous finding",
+      "next": "Next finding",
+      "copyMarkdown": "Copy as Markdown (ticket)"
+    },
+    "diff": {
+      "title": "Before / after the latest commit",
+      "subtitle": "Score evolution and AI-proposed patches from the latest audit",
+      "previousScore": "Previous score",
+      "latestScore": "Latest score",
+      "delta": "Evolution",
+      "points": "{delta} pts",
+      "eliminated": "Vulnerabilities eliminated",
+      "introduced": "Vulnerabilities introduced",
+      "noneEliminated": "No vulnerability was eliminated.",
+      "noneIntroduced": "No new vulnerability was introduced.",
+      "firstAudit": "This is the first audit of the repository: there is no previous audit to compare with.",
+      "patchesTitle": "AI-proposed patches",
+      "selectPatch": "Select a patch",
+      "noPatches": "No AI patch was generated in the latest audit.",
+      "before": "BEFORE",
+      "after": "AFTER"
+    },
+    "repositories": {
+      "title": "Connected repositories",
+      "subtitle": "Each scan sends the latest commit of the tracked branch to the audit backend webhook.",
+      "loading": "Loading repositories…",
+      "loadFailed": "Unable to load repositories. Check that the audit backend and MongoDB are running.",
+      "empty": "No repository connected yet. Connect one above to run your first scan.",
+      "branch": "Branch {branch}",
+      "findings": "{count, plural, one {# vulnerability} other {# vulnerabilities}}",
+      "lastScan": "scanned {time}",
+      "noReport": "Not scanned yet.",
+      "scan": "Run scan",
+      "starting": "Starting…",
+      "scanning": "Scan in progress…",
+      "disconnect": "Disconnect",
+      "confirmDisconnect": "Disconnect {name}? Its scan history is removed; past reports are kept.",
+      "actionFailed": "The action failed. Check that the audit backend is running.",
+      "connect": {
+        "title": "Connect a repository",
+        "subtitle": "The dashboard checks that the repository and branch exist before saving them. The DAST target is configured on the audit backend (ZAP_CONTROLLED_TARGET_URL).",
+        "url": "Repository URL (https)",
+        "branch": "Branch",
+        "branchPlaceholder": "default branch",
+        "submit": "Connect",
+        "checking": "Checking repository…",
+        "failed": "Unable to connect the repository. Check that the audit backend is running.",
+        "privateNote": "Hosts allowed: ALLOWED_REPO_HOSTS (default github.com, gitlab.com, bitbucket.org). Public repositories only."
+      },
+      "job": {
+        "queued": "Queued",
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "dockerHint": "is Docker running on the audit server?"
+      },
+      "status": {
+        "backendDown": "The audit backend is unreachable (GET /health failed). Start it before running scans.",
+        "noSecret": "Scans are disabled: WEBHOOK_HMAC_SECRET is not set on the dashboard. Set the same value on the dashboard and on the audit backend."
+      },
+      "history": "History & compare →"
+    },
+    "export": {
+      "title": "Export the latest audit",
+      "subtitle": "Files are generated from the report stored in MongoDB.",
+      "repository": "Repository",
+      "commit": "Commit",
+      "score": "Score",
+      "scanned": "Scanned",
+      "json": "Download full report (JSON)",
+      "csv": "{count, plural, one {Download # vulnerability (CSV)} other {Download # vulnerabilities (CSV)}}",
+      "executive": "Executive report (PDF)"
+    },
+    "pipeline": {
+      "title": "Audit pipeline",
+      "schema": "Report schema {version}",
+      "findings": "{count, plural, one {# finding} other {# findings}}",
+      "model": "Model {name} v{version}",
+      "status": {
+        "ok": "OK",
+        "partial": "Partial",
+        "skipped": "Skipped",
+        "timeout": "Timed out",
+        "failed": "Failed"
+      },
+      "steps": {
+        "clone": "Repository clone",
+        "static": "Semgrep (SAST)",
+        "static_bandit": "Bandit (SAST)",
+        "static_secrets": "Secret scanning",
+        "static_pip_audit": "pip-audit (dependencies)",
+        "static_npm_audit": "npm audit (dependencies)",
+        "dynamic": "OWASP ZAP (DAST)",
+        "ml": "ML detection",
+        "ml_prioritization": "ML prioritization",
+        "correlation": "Correlation and scoring",
+        "remediation": "AI remediation"
+      },
+      "total": "Total {duration}"
+    },
+    "command": {
+      "hero": {
+        "score": "Security score",
+        "delta": "{delta} pts since previous audit",
+        "firstAudit": "First audit of this repository",
+        "scanned": "scanned {time}",
+        "schema": "schema {version}",
+        "findings": "{count, plural, =0 {No open vulnerability} one {# open vulnerability} other {# open vulnerabilities}}",
+        "sources": "SAST {sast} · DAST {dast} · ML {ml}",
+        "verified": "{count} exploitable (DAST-verified)",
+        "notMeaningful": "Score not meaningful",
+        "coverageNone": "The main static analysis did not complete and no finding was produced: this score reflects missing analysis, not a secure application.",
+        "coveragePartial": "Partial coverage: {completed} of {total} analysis engines completed. Findings may be missing."
+      },
+      "attack": {
+        "title": "MITRE ATT&CK kill chain",
+        "subtitle": "{reached} of {total} tactics reached by findings. Click a technique to see its vulnerabilities.",
+        "none": "No finding is mapped to an ATT&CK technique.",
+        "unmapped": "Techniques without a known tactic: {list}",
+        "tactics": {
+          "reconnaissance": "Reconnaissance",
+          "resourceDevelopment": "Resource Development",
+          "initialAccess": "Initial Access",
+          "execution": "Execution",
+          "persistence": "Persistence",
+          "privilegeEscalation": "Privilege Escalation",
+          "defenseEvasion": "Defense Evasion",
+          "credentialAccess": "Credential Access",
+          "discovery": "Discovery",
+          "lateralMovement": "Lateral Movement",
+          "collection": "Collection",
+          "commandAndControl": "Command and Control",
+          "exfiltration": "Exfiltration",
+          "impact": "Impact"
+        }
+      },
+      "owasp": {
+        "title": "OWASP Top 10 (2021)",
+        "subtitle": "{hit} of 10 categories affected. Colour = worst severity.",
+        "other": "{count, plural, one {# finding is} other {# findings are}} outside the Top 10 (API Top 10 or not classified).",
+        "categories": {
+          "A01": "Broken Access Control",
+          "A02": "Cryptographic Failures",
+          "A03": "Injection",
+          "A04": "Insecure Design",
+          "A05": "Security Misconfiguration",
+          "A06": "Vulnerable and Outdated Components",
+          "A07": "Identification and Authentication Failures",
+          "A08": "Software and Data Integrity Failures",
+          "A09": "Security Logging and Monitoring Failures",
+          "A10": "Server-Side Request Forgery"
+        }
+      },
+      "hotspots": {
+        "title": "Hotspots",
+        "subtitle": "Files ranked by severity-weighted findings",
+        "none": "No vulnerable file."
+      },
+      "ml": {
+        "title": "ML triage",
+        "subtitle": "{count, plural, one {# finding} other {# findings}} scored by the backend's Random Forest",
+        "none": "This report has no ML triage (schema 1.0 or ML step skipped).",
+        "x": "True-positive probability",
+        "threshold": "High priority",
+        "model": "{name} v{version} · precision {precision} · recall {recall}. The model reorders, it never hides a finding."
+      }
+    },
+    "history": {
+      "back": "← All repositories",
+      "branch": "Branch {branch}",
+      "audits": "{count, plural, =0 {no successful audit} one {# successful audit} other {# successful audits}}",
+      "trend": "Security score over time",
+      "trendSubtitle": "One point per successful audit, on a time axis.",
+      "goal": "GitHub issue threshold (80)",
+      "noAudit": "No successful audit yet: run a scan from the Repositories page.",
+      "score": "Score",
+      "compare": "Compare two audits",
+      "compareSubtitle": "Findings matched like the backend comparator: CWE + file + line.",
+      "needTwo": "Run at least two successful scans to compare audits.",
+      "base": "Baseline audit",
+      "target": "Compared audit",
+      "bySeverity": "Open findings by severity",
+      "introduced": "New",
+      "fixed": "Fixed",
+      "persisting": "Still open",
+      "noneInList": "None",
+      "reportFailed": "Unable to load one of the reports.",
+      "loadFailed": "Unable to load this repository. It may have been disconnected.",
+      "scans": "Scan history",
+      "col": {
+        "status": "Status",
+        "commit": "Commit",
+        "score": "Score",
+        "duration": "Duration",
+        "when": "When"
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "succeeded": "Succeeded",
         "failed": "Failed"
       }
     },
-    "trafficStats": {
-      "title": "Traffic Stats",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "newSubscribers": "New Subscribers",
-      "conversionRate": "Conversion Rate",
-      "pageBounceRate": "Page Bounce Rate",
-      "thenLastWeek": "then last Week",
-      "newSales": "New Sales"
-    },
-    "trafficSource": {
-      "title": "Top Traffic Source",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "viewAll": "View All"
+    "report": {
+      "print": "Print / Save as PDF",
+      "title": "Application security audit",
+      "subtitle": "Executive summary — static, dynamic and ML-assisted analysis",
+      "repository": "Repository",
+      "commit": "Commit",
+      "date": "Audit date",
+      "schema": "Report schema",
+      "summary": "Executive summary",
+      "summaryText": "The audit of {repo} found {total, plural, =0 {no open vulnerability} one {# open vulnerability} other {# open vulnerabilities}}, including {critical} critical and {high} high. Backend assessment: {risk}.",
+      "evolutionText": "Compared with the previous audit, the score went from {previous} to {current}: {fixed} fixed, {introduced} new.",
+      "coverageTitle": "Partial coverage: some engines did not complete, findings may be missing.",
+      "owasp": "OWASP Top 10 (2021)",
+      "owaspOther": "{count} outside the Top 10 (API Top 10 or not classified).",
+      "attack": "MITRE ATT&CK",
+      "attackNone": "No finding mapped to an ATT&CK technique.",
+      "hotspots": "Most affected files",
+      "priority": "Priority findings (critical and high): {count}",
+      "priorityNone": "No critical or high finding.",
+      "more": "…and {count} more in the dashboard.",
+      "patches": "AI remediation: {generated} patches generated, {failed} failed.",
+      "col": {
+        "severity": "Severity",
+        "cwe": "Weakness",
+        "location": "Location",
+        "engine": "Tool",
+        "ml": "ML true-positive"
+      },
+      "methodology": "Methodology",
+      "methodologyText": "Static analysis (Semgrep, Bandit, secret scanning, dependency audit) of the audited commit, dynamic analysis (OWASP ZAP) when a target is configured, correlation to OWASP Top 10 and MITRE ATT&CK, scoring, and non-destructive ML prioritization (Random Forest + SHAP: it reorders findings, never hides one). Engine and model versions below.",
+      "generated": "Generated by Vigil from the stored audit report ({time}).",
+      "notMeaningful": "Warning: the main static analysis did not complete and no finding was produced. The score above reflects missing analysis, not a secure application; run the audit again once the engines are available."
     }
   },
-  "crm": {
-    "metrics": {
-      "activeDeal": "Active Deal",
-      "revenueTotal": "Revenue Total",
-      "closedDeals": "Closed Deals",
-      "lastMonth": "last month"
+  "auth": {
+    "signinTitle": "Sign in",
+    "signinSubtitle": "Access your repositories and audit reports.",
+    "signupTitle": "Create your account",
+    "signupSubtitle": "Your repositories and reports stay private to your account.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "signinSubmit": "Sign in",
+    "signupSubmit": "Create account",
+    "pending": "Please wait…",
+    "noAccount": "No account yet?",
+    "signupLink": "Create one",
+    "haveAccount": "Already have an account?",
+    "signinLink": "Sign in",
+    "failed": "Something went wrong. Please try again.",
+    "unreachable": "The audit backend is unreachable. Check that it is running.",
+    "signout": "Sign out"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Type a CWE, technique, file, OWASP category or command…",
+    "empty": "No match.",
+    "indexed": "{count, plural, one {# vulnerability indexed} other {# vulnerabilities indexed}}",
+    "groups": {
+      "navigate": "Navigate",
+      "actions": "Actions",
+      "vulnerabilities": "Vulnerabilities"
     },
-    "statistics": {
-      "title": "Statistics",
-      "subtitle": "Target you’ve set for each month",
-      "avgYearlyProfit": "Avg. Yearly Profit",
-      "sales": "Sales",
-      "revenue": "Revenue"
+    "nav": {
+      "overview": "Command center",
+      "vulnerabilities": "Vulnerabilities",
+      "patches": "AI patches",
+      "repositories": "Repositories",
+      "export": "Export",
+      "report": "Executive report (print / PDF)"
     },
-    "estimatedRevenue": {
-      "title": "Estimated Revenue",
-      "subtitle": "Target you’ve set for each month",
-      "goals": "June Goals",
-      "marketing": "Marketing",
-      "sales": "Sales"
+    "actions": {
+      "scan": "Run a scan…",
+      "critical": "Show critical vulnerabilities",
+      "theme": "Toggle dark / light theme",
+      "signout": "Sign out"
     },
-    "salesCategory": {
-      "title": "Sales Category",
-      "affiliate": "Affiliate",
-      "direct": "Direct",
-      "adsense": "Adsense",
-      "affiliateProgram": "Affiliate Program",
-      "directBuy": "Direct Buy",
-      "products": "Products",
-      "total": "Total",
-      "usedOf": "Used of"
+    "keys": {
+      "move": "navigate",
+      "open": "open",
+      "close": "close"
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "Vigil — application security audit",
+      "description": "Connect a Git repository and get a SAST, DAST and ML-triaged audit, mapped to OWASP Top 10 and MITRE ATT&CK, with an AI-proposed patch."
     },
-    "upcomingSchedule": {
-      "title": "Upcoming Schedule",
-      "schedules": {
-        "item1": {
-          "title": "Business Analytics Press",
-          "description": "Exploring the Future of Data-Driven +6 more"
+    "nav": {
+      "about": "How it works",
+      "features": "Features",
+      "faq": "Questions",
+      "signin": "Sign in",
+      "signup": "Get started"
+    },
+    "hero": {
+      "title": "Audit your repositories. Zero noise.",
+      "lede": "Connect a Git repository and run a scan: static and dynamic analysis, ML triage, mapping to OWASP Top 10 and MITRE ATT&CK, and an AI-proposed patch for each priority vulnerability.",
+      "primary": "Create an account",
+      "secondary": "Open the dashboard",
+      "previewPath": "vigil / audit pipeline",
+      "previewNote": "What each scan does",
+      "col": {
+        "step": "Step",
+        "engine": "Engine",
+        "output": "What it produces"
+      },
+      "rows": {
+        "clone": {
+          "step": "Clone",
+          "engine": "git",
+          "output": "The exact commit of the tracked branch"
         },
-        "item2": {
-          "title": "Business Sprint",
-          "description": "Techniques from Business Sprint +2 more"
+        "sast": {
+          "step": "SAST",
+          "engine": "Semgrep · Bandit · secrets",
+          "output": "Code flaws and exposed secrets"
         },
-        "item3": {
-          "title": "Customer Review Meeting",
-          "description": "Insights from the Customer Review Meeting +8 more"
+        "deps": {
+          "step": "Dependencies",
+          "engine": "npm audit · pip-audit",
+          "output": "Vulnerable packages (CVE)"
+        },
+        "dast": {
+          "step": "DAST",
+          "engine": "OWASP ZAP",
+          "output": "Flaws observed on the deployed app"
+        },
+        "ml": {
+          "step": "ML triage",
+          "engine": "Random Forest + SHAP",
+          "output": "True-positive probability, nothing hidden"
+        },
+        "fix": {
+          "step": "Remediation",
+          "engine": "LLM",
+          "output": "Diff patch and validation steps"
         }
       }
     },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "dealId": "Deal ID",
-      "customer": "Customer",
-      "productService": "Product/Service",
-      "dealValue": "Deal Value",
-      "closeDate": "Close Date",
-      "status": "Status",
-      "action": "Action",
-      "products": {
-        "softwareLicense": "Software License",
-        "cloudHosting": "Cloud Hosting",
-        "webDomain": "Web Domain",
-        "sslCertificate": "SSL Certificate",
-        "premiumSupport": "Premium Support"
-      },
-      "statuses": {
-        "complete": "Complete",
-        "pending": "Pending",
-        "cancel": "Cancel"
+    "how": {
+      "title": "How it works",
+      "lede": "Three steps from repository to first report.",
+      "steps": {
+        "s1": {
+          "step": "Step 1",
+          "title": "Connect your repository",
+          "detail": "Paste the repository's https URL. Vigil checks the repository and branch exist before saving them."
+        },
+        "s2": {
+          "step": "Step 2",
+          "title": "Run a scan",
+          "detail": "The branch's latest commit is sent to the audit backend through an HMAC-signed webhook. Status updates live."
+        },
+        "s3": {
+          "step": "Step 3",
+          "title": "Triage and fix",
+          "detail": "Command center, keyboard triage, AI patches, audit comparison and a printable executive PDF report."
+        }
       }
+    },
+    "features": {
+      "title": "Built for security analysts.",
+      "lede": "Real data, presented for fast decisions.",
+      "items": {
+        "f1": {
+          "title": "Complementary engines",
+          "description": "Static analysis (Semgrep, Bandit, secret scanning), dependency audit (npm audit, pip-audit) and dynamic analysis (OWASP ZAP) when a target is configured."
+        },
+        "f2": {
+          "title": "Mapped to standards",
+          "description": "Each vulnerability is linked to a CWE, an OWASP Top 10 category and a MITRE ATT&CK technique. 0–100 score and evolution between audits."
+        },
+        "f3": {
+          "title": "ML triage that hides nothing",
+          "description": "A Random Forest explained with SHAP estimates the true-positive probability. It reorders vulnerabilities, never hides one, and a critical one stays on top."
+        },
+        "f4": {
+          "title": "Honest about coverage",
+          "description": "When an engine does not complete, Vigil says so and flags a score that is not meaningful. JSON, CSV, per-vulnerability Markdown and executive PDF exports."
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "lede": "What you need to get started.",
+      "items": {
+        "q1": {
+          "q": "Can I self-host Vigil?",
+          "a": "Yes. The audit backend (FastAPI, MongoDB, Docker for Semgrep and ZAP) and the dashboard (Next.js) run on your own machines."
+        },
+        "q2": {
+          "q": "Which repositories can I audit?",
+          "a": "Public Git repositories over https, on github.com, gitlab.com or bitbucket.org by default (configurable with ALLOWED_REPO_HOSTS). Private repositories are not supported yet."
+        },
+        "q3": {
+          "q": "Can I export results?",
+          "a": "Yes: the full report as JSON, vulnerabilities as CSV, each vulnerability as Markdown for a ticket, and a printable executive PDF report."
+        },
+        "q4": {
+          "q": "Is my data isolated?",
+          "a": "Each account only sees its own repositories and reports. Passwords are hashed (scrypt) and the session lives in an HttpOnly cookie."
+        }
+      }
+    },
+    "footer": {
+      "dashboard": "Dashboard",
+      "signin": "Sign in",
+      "signup": "Create an account",
+      "tagline": "Vigil — application security audit: SAST · DAST · MITRE ATT&CK · AI remediation."
     }
   },
-  "stocks": {
-    "title": "Stocks",
-    "dividend": {
-      "title": "Dividend",
-      "series": "Dividend",
-      "viewMore": "View More",
-      "delete": "Delete"
+  "pages": {
+    "overview": {
+      "title": "Command center",
+      "description": "Score, MITRE ATT&CK kill chain, OWASP Top 10, ML triage and pipeline of the latest audit."
     },
-    "portfolioPerformance": {
-      "title": "Portfolio Performance",
-      "subtitle": "Here is your performance stats of each month",
-      "series": "Portfolio Performance"
+    "vulnerabilities": {
+      "title": "Vulnerabilities",
+      "description": "Filterable list of the latest audit's vulnerabilities, with AI-proposed patches."
     },
-    "trendingStocks": {
-      "title": "Trending Stocks",
-      "shortStock": "Short Stock",
-      "buyStock": "Buy Stock"
+    "diff": {
+      "title": "AI patches",
+      "description": "Score before and after the latest commit, and AI-proposed patches."
     },
-    "watchlist": {
-      "title": "My Watchlist",
-      "viewMore": "View More",
-      "delete": "Delete"
+    "repositories": {
+      "title": "Repositories",
+      "description": "Connect Git repositories and run security audits."
     },
-    "latestTransactions": {
-      "title": "Latest Transactions",
-      "searchPlaceholder": "Search...",
-      "table": {
-        "name": "Name",
-        "date": "Date",
-        "price": "Price",
-        "category": "Category",
-        "status": "Status"
-      },
-      "actions": {
-        "bought": "Bought {symbol}",
-        "sell": "Sell {symbol}"
-      },
-      "categories": {
-        "finance": "Finance"
-      },
-      "statuses": {
-        "success": "Success",
-        "pending": "Pending",
-        "failed": "Failed"
-      }
-    }
-  },
-  "saas": {
-    "title": "SaaS",
-    "metrics": {
-      "overview": "Overview",
-      "totalRevenue": "Total Revenue",
-      "activeUsers": "Active Users",
-      "clv": "Customer Lifetime Value",
-      "cac": "Customer Acquisition Cost"
+    "history": {
+      "title": "Repository history",
+      "description": "Security score trend and comparison between two audits of a repository."
     },
-    "churnRate": {
-      "title": "Churn Rate",
-      "subtitle": "Downgrade to Free plan",
-      "thanLastWeek": "than last Week",
-      "series": "Churn Rate",
-      "viewMore": "View More",
-      "delete": "Delete"
+    "export": {
+      "title": "Export",
+      "description": "Download the latest audit report as JSON or its vulnerabilities as CSV."
     },
-    "userGrowth": {
-      "title": "User Growth",
-      "subtitle": "New signups website + mobile",
-      "thanLastWeek": "than last Week",
-      "series": "Revenue",
-      "viewMore": "View More",
-      "delete": "Delete"
+    "report": {
+      "title": "Executive report",
+      "description": "Printable executive summary of the latest audit (save as PDF from the print dialog)."
     },
-    "conversionFunnel": {
-      "title": "Conversion Funnel",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "series": {
-        "adImpressions": "Ad Impressions",
-        "websiteSession": "Website Session",
-        "appDownload": "App Download",
-        "newUsers": "New Users"
-      }
+    "signin": {
+      "title": "Sign in"
     },
-    "recentInvoices": {
-      "title": "Recent Invoices",
-      "table": {
-        "serialNo": "Serial No:",
-        "closeDate": "Close Date",
-        "user": "User",
-        "amount": "Amount",
-        "status": "Status"
-      },
-      "statuses": {
-        "complete": "Complete",
-        "pending": "Pending",
-        "cancelled": "Cancelled"
-      }
+    "signup": {
+      "title": "Create account"
     },
-    "productPerformance": {
-      "title": "Product Performance",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "tabs": {
-        "dailySales": "Daily Sales",
-        "onlineSales": "Online Sales",
-        "newUsers": "New Users"
-      },
-      "digitalProduct": "Digital Product",
-      "physicalProduct": "Physical Product",
-      "avgDailySales": "Average Daily Sales",
-      "totalOnlineSales": "Total Online Sales",
-      "addedLastMonth": "Added last month",
-      "totalNewUsers": "Total New Users",
-      "series": {
-        "sales": "Sales",
-        "revenue": "Revenue"
-      }
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page does not exist."
     },
-    "activities": {
-      "title": "Activities",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "newInvoice": "New invoice",
-      "createdInvoice": "created invoice"
-    }
-  },
-  "logistics": {
-    "title": "Logistics",
-    "metrics": {
-      "totalOrders": "Total Orders",
-      "ordersInTransit": "Orders in Transit"
-    },
-    "deliveryStatistics": {
-      "title": "Delivery Statistics",
-      "subtitle": "Total number of deliveries 70.5K",
-      "monthly": "Monthly",
-      "yearly": "Yearly",
-      "shipment": "Shipment",
-      "delivery": "Delivery"
-    },
-    "revenueEarned": {
-      "totalRevenue": "Total revenue earned",
-      "shippedQuantities": "Shipped quantities",
-      "newSales": "New Sales"
-    },
-    "deliveryVehicle": {
-      "title": "Delivery Vehicles",
-      "subtitle": "Vehicles operating on the road",
-      "thanLastWeek": "than last Week",
-      "onRoute": "On-route"
-    },
-    "trackingDelivery": {
-      "title": "Tracking Delivery",
-      "subtitle": "Last viewed delivery history"
-    },
-    "trackingProgress": {
-      "trackingId": "Tracking ID",
-      "inTransit": "In Transit",
-      "pickedUp": "Picked up",
-      "delivered": "Delivered"
-    },
-    "deliveryMan": {
-      "courier": "Courier"
-    },
-    "deliveriesActivity": {
-      "title": "Delivery Activities",
-      "subtitle": "Track your recent shipping activities",
-      "tabs": {
-        "all": "All",
-        "delivered": "Delivered",
-        "inTransit": "In-Transit",
-        "pending": "Pending",
-        "processing": "Processing"
-      },
-      "filter": {
-        "button": "Filter",
-        "category": "Category",
-        "searchCategory": "Search category...",
-        "company": "Company",
-        "searchCompany": "Search company...",
-        "apply": "Apply"
-      },
-      "table": {
-        "orderId": "Order ID",
-        "category": "Category",
-        "company": "Company",
-        "arrivalTime": "Arrival Time",
-        "route": "Route",
-        "price": "Price",
-        "status": "Status"
-      },
-      "categories": {
-        "furniture": "Furniture",
-        "clothing": "Clothing",
-        "books": "Books",
-        "automotive": "Automotive",
-        "electronics": "Electronics",
-        "health": "Health",
-        "toys": "Toys",
-        "kitchen": "Kitchen",
-        "beauty": "Beauty",
-        "sports": "Sports"
-      },
-      "statuses": {
-        "delivered": "Delivered",
-        "inTransit": "In Transit",
-        "canceled": "Canceled"
-      },
-      "pagination": {
-        "showing": "Showing",
-        "to": "to",
-        "of": "of",
-        "page": "Page"
-      }
-    }
-  },
-  "aiDashboard": {
-    "stats": {
-      "users": "Users",
-      "projects": "Projects",
-      "revenue": "Revenue",
-      "paidUsers": "Paid Users",
-      "last30Days": "Last 30 Days"
-    },
-    "userRevenue": {
-      "title": "Users & Revenue Statistics",
-      "subtitle": "Visualize month-to-month progress and engagement.",
-      "users": "Users",
-      "revenue": "Revenue",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually"
-    },
-    "apiToken": {
-      "title": "API Token Usages",
-      "totalApiTokenUsed": "Total API Token Used",
-      "tokenUsed": "Token used",
-      "configuredKey": "{count, plural, one {# API key configured} other {# API keys configured}}",
-      "viewAllUsageDetails": "View All Usage Details"
-    },
-    "userAnalytics": {
-      "title": "User Analytics",
-      "subtitle": "Platform user insights",
-      "totalUsers": "Total Users",
-      "freeUsers": "Free Users",
-      "paidUsers": "Paid Users",
-      "ofTotalUser": "of total user",
-      "thisMonth": "This Month",
-      "fromLastMonth": "from last month",
-      "thisYear": "This Year",
-      "fromLastYear": "from last year"
-    },
-    "projectAnalytics": {
-      "title": "Projects Analytics",
-      "subtitle": "View detailed project insights",
-      "totalProjects": "Total Projects",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "projectCreated": "Project created",
-      "thisMonth": "This Month",
-      "fromLastMonth": "from last month",
-      "thisYear": "This Year",
-      "fromLastYear": "from last year"
-    },
-    "recentTransactions": {
-      "title": "Recent Transactions",
-      "searchPlaceholder": "Search...",
-      "filter": "Filter",
-      "table": {
-        "paidBy": "Paid By",
-        "packageName": "Package Name",
-        "price": "Price",
-        "paidDate": "Paid Date",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "packages": {
-        "starterMonthly": "Starter - Monthly",
-        "growthYearly": "Growth - Yearly",
-        "premiumMonthly": "Premium - Monthly"
-      },
-      "statuses": {
-        "active": "Active",
-        "expired": "Expired"
-      },
-      "pagination": {
-        "previous": "Previous",
-        "next": "Next",
-        "pageOf": "Page {current} of {total}"
-      }
-    }
-  },
-  "sales": {
-    "salesStats": {
-      "title": "Sales Dashboard",
-      "subtitle": "Track revenue, performance, and sales growth in real-time",
-      "selectDateRange": "Select date range",
-      "export": "Export",
-      "totalRevenue": "Total Revenue",
-      "totalSales": "Total Sales",
-      "conversionRate": "Conversion Rate",
-      "refundRate": "Refund Rate",
-      "vsLastMonth": "vs last month",
-      "newSales": "New Sales"
-    },
-    "userRevenueStats": {
-      "title": "Users & Revenue Statistics",
-      "subtitle": "Visualize month-to-month progress and engagement.",
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "onlineSales": "Online Sales",
-      "offlineSales": "Offline Sales"
-    },
-    "userRetention": {
-      "title": "User Retention",
-      "subtitle": "User engagement over time",
-      "increasedVsLastWeek": "Increased vs last week"
-    },
-    "salesByChannel": {
-      "title": "Sales by Channel",
-      "subtitle": "Channel performance overview",
-      "increasedVsLastWeek": "Increased vs last week",
-      "channels": {
-        "website": "Website",
-        "email": "Email",
-        "socialMedia": "Social Media"
-      },
-      "table": {
-        "channels": "Channels",
-        "metric": "Metric",
-        "total": "Total"
-      }
-    },
-    "salesByCountry": {
-      "title": "Sales by Country",
-      "subtitle": "Country-wise sales overview",
-      "countries": {
-        "usa": "USA",
-        "france": "France",
-        "japan": "Japan",
-        "germany": "Germany"
-      }
-    },
-    "topProducts": {
-      "title": "Top Products",
-      "table": {
-        "productName": "Product Name",
-        "category": "Category",
-        "sales": "Sales",
-        "earnings": "Earnings",
-        "stocks": "Stocks",
-        "status": "Status"
-      },
-      "products": {
-        "classicDenimJacket": "Classic Denim Jacket",
-        "slimFitChinos": "Slim Fit Chinos",
-        "organicCottonTShirt": "Organic Cotton T-Shirt",
-        "leatherAnkleBoots": "Leather Ankle Boots"
-      },
-      "variants": {
-        "threeSizes": "3 Sizes",
-        "fourColors": "4 Colors",
-        "fiveColors": "5 Colors",
-        "sixSizes": "6 Sizes"
-      },
-      "categories": {
-        "jacket": "Jacket",
-        "pants": "Pants",
-        "tShirt": "T-Shirt",
-        "footwear": "Footwear"
-      },
-      "statuses": {
-        "inStock": "In Stock",
-        "lowStock": "Low Stock",
-        "outOfStock": "Out of Stock"
-      }
-    }
-  },
-  "finance": {
-    "totalBalanceOverview": {
-      "title": "Total Balance",
-      "overview": "Overview of your current funds",
-      "thanLastMonth": "than last month",
-      "primaryAccount": "Primary Account:",
-      "seeDetails": "See Details",
-      "transfer": "Transfer",
-      "received": "Received",
-      "balance": "Balance"
-    },
-    "stats": {
-      "totalBalance": "Total Balance",
-      "monthlyIncome": "Monthly Income",
-      "totalSpent": "Total Spent",
-      "savingRate": "Saving Rate",
-      "thanLastMonth": "than last month",
-      "goalProgress": "Goal: 30% - 3.9% to go"
-    },
-    "cashflow": {
-      "title": "Cashflow Overview",
-      "totalRevenue": "Total Revenue",
-      "income": "Income",
-      "expense": "Expense"
-    },
-    "spending": {
-      "title": "Spending",
-      "yearly": "Yearly",
-      "monthly": "Monthly",
-      "total": "Total",
-      "categories": {
-        "activity": "Activity",
-        "onlinePurchases": "Online Purchases",
-        "groceries": "Groceries",
-        "digitalGoods": "Digital Goods",
-        "stationery": "Stationery",
-        "others": "Others"
-      }
-    },
-    "quickSend": {
-      "title": "Quick send",
-      "sendFrom": "Send From",
-      "currency": "Currency",
-      "amount": "Amount",
-      "sendMoney": "Send Money"
-    },
-    "myCards": {
-      "title": "My Cards",
-      "addCard": "Add Card",
-      "virtualCard": "Virtual Card",
-      "recentTransactions": "Recent Transactions",
-      "seeAllTransactions": "See All Transactions",
-      "transactions": {
-        "paymentReceived": "Payment Received",
-        "cashbackDesc": "Cashback from Stellar Rewards",
-        "netflixSubscription": "Netflix Subscription",
-        "netflixDesc": "September subscription charge",
-        "moneyReceived": "Money received",
-        "paypalDesc": "Payment received via PayPal",
-        "googleAds": "Google Ads",
-        "googleAdsDesc": "Payment received form google ads"
-      }
-    },
-    "transactionsTable": {
-      "title": "Recent Transactions",
-      "searchPlaceholder": "Search...",
-      "filter": "Filter",
-      "table": {
-        "orderId": "Order ID",
-        "activity": "Activity",
-        "price": "Price",
-        "date": "Date",
-        "status": "Status"
-      },
-      "activities": {
-        "hotelBooking": "Hotel Booking",
-        "onlineShopping": "Online Shopping",
-        "gamePurchase": "Game Purchase",
-        "utilityBillPayment": "Utility Bill Payment",
-        "onlineCourseEnrollment": "Online Course Enrollment"
-      },
-      "statuses": {
-        "completed": "Completed",
-        "inProgress": "In Progress"
-      }
+    "app": {
+      "title": "Vigil — application security audit",
+      "description": "Security audits of Git repositories: Semgrep, OWASP ZAP, MITRE ATT&CK correlation and AI-proposed patches."
     }
   }
 }
-
-

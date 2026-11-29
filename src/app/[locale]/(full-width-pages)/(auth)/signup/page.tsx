@@ -1,11 +1,12 @@
-import SignUpForm from "@/components/auth/SignUpForm";
-import { Metadata } from "next";
+import { AuthForm } from "@/components/auth/AuthForm";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Next.js SignUp Page | Admin Dashboard",
-  description: "This is Next.js SignUp Page for Admin Dashboard Template",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages.signup");
+  return { title: t("title") };
+}
 
-export default function SignUp() {
-  return <SignUpForm />;
+export default function SignUpPage() {
+  return <AuthForm mode="signup" />;
 }
