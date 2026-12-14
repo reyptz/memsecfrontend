@@ -8,6 +8,7 @@ import React, { useEffect, useState } from "react";
 import { vulnerabilityToMarkdown } from "@/utils/audit/markdown";
 import DiffLines from "./DiffLines";
 import SeverityBadge from "./SeverityBadge";
+import TriageControls from "./TriageControls";
 
 type LLMPromptDrawerProps = {
   vulnerability: Vulnerability | null;
@@ -216,6 +217,8 @@ export function LLMPromptDrawer({
                 </Field>
               )}
             </div>
+
+            <TriageControls key={vulnerability.id} findingId={vulnerability.id} />
 
             {vulnerability.message && (
               <Section title={t("finding")}>

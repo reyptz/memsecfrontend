@@ -165,6 +165,16 @@
       "next": "Next finding",
       "copyMarkdown": "Copy as Markdown (ticket)"
     },
+    "triage": {
+      "title": "Review decision",
+      "failed": "Unable to save the review decision.",
+      "states": {
+        "open": "Open",
+        "accepted_risk": "Accepted risk",
+        "false_positive": "False positive",
+        "fixed": "Fixed"
+      }
+    },
     "diff": {
       "title": "Before / after the latest commit",
       "subtitle": "Score evolution and AI-proposed patches from the latest audit",
@@ -219,7 +229,19 @@
       },
       "status": {
         "backendDown": "The audit backend is unreachable (GET /health failed). Start it before running scans.",
-        "noSecret": "Scans are disabled: WEBHOOK_HMAC_SECRET is not set on the dashboard. Set the same value on the dashboard and on the audit backend."
+        "noSecret": "Scans are disabled: set DASHBOARD_API_TOKEN or WEBHOOK_HMAC_SECRET on the dashboard (the same value must be configured on the audit backend).",
+        "degraded": "Some audit engines are unavailable:",
+        "engines": {
+          "docker": "Docker",
+          "semgrep_image": "Semgrep image",
+          "bandit": "Bandit",
+          "pip_audit": "pip-audit",
+          "npm": "npm audit",
+          "zap_target": "OWASP ZAP target",
+          "ml_model": "ML model",
+          "llm": "LLM",
+          "mongo": "MongoDB"
+        }
       },
       "history": "History & compare →"
     },
@@ -257,7 +279,8 @@
         "ml": "ML detection",
         "ml_prioritization": "ML prioritization",
         "correlation": "Correlation and scoring",
-        "remediation": "AI remediation"
+        "remediation": "AI remediation",
+        "pipeline": "Full pipeline"
       },
       "total": "Total {duration}"
     },
@@ -362,6 +385,22 @@
         "running": "Running",
         "succeeded": "Succeeded",
         "failed": "Failed"
+      },
+      "reports": {
+        "title": "Backend report history",
+        "subtitle": "Reports stored by the audit backend for this repository, newest first (identified by report_id).",
+        "empty": "The backend has no stored report for this repository yet.",
+        "failed": "Unable to load the backend report history.",
+        "loadMore": "Load more",
+        "loading": "Loading…",
+        "col": {
+          "report": "Report ID",
+          "commit": "Commit",
+          "score": "Score",
+          "risk": "Risk",
+          "findings": "Findings",
+          "when": "When"
+        }
       }
     },
     "report": {

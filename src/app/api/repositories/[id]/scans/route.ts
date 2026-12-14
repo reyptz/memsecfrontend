@@ -1,4 +1,4 @@
-import { webhookSecretConfigured } from "@/server/auditApi";
+import { auditCredentialsConfigured } from "@/server/auditApi";
 import { failure, json, withUser } from "@/server/http";
 import { createScan, getRepository, hasActiveScan, listScans, runScan } from "@/server/repositories";
 import { after } from "next/server";
@@ -28,11 +28,11 @@ export async function POST(_request: Request, { params }: Context): Promise<Resp
   return withUser(async (user) => {
     const repository = await getRepository(user.id, id);
     if (!repository) return failure("not_found", 404, "Dépôt introuvable.");
-    if (!webhookSecretConfigured()) {
+    if (!auditCredentialsConfigured()) {
       return failure(
         "not_configured",
         503,
-        "Scans désactivés : définissez WEBHOOK_HMAC_SECRET sur le tableau de bord (même valeur que sur le backend d'audit).",
+        "Scans désactivés : définissez DASHBOARD_API_TOKEN ou WEBHOOK_HMAC_SECRET sur le tableau de bord.",
       );
     }
     if (await hasActiveScan(user.id, id)) {

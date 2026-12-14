@@ -10,7 +10,7 @@ import { cn } from "@/utils";
 import type { ApexOptions } from "apexcharts";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Panel, { SEVERITY_TONE } from "../command/Panel";
 import SeverityBadge from "../SeverityBadge";
 
@@ -123,6 +123,147 @@ function Comparison({ diff, base, target }: { diff: AuditDiff; base: AuditReport
         <FindingList title={t("persisting")} tone="bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-gray-300" items={diff.persisting} />
       </div>
     </div>
+  );
+}
+
+type BackendReport = {
+  reportId: string;
+  commitSha: string | null;
+  score: number | null;
+  riskLevel: string | null;
+  totalFindings: number | null;
+  createdAt: string | null;
+};
+
+function toBackendReport(raw: unknown): BackendReport | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.reportId !== "string") return null;
+  return {
+    reportId: r.reportId,
+    commitSha: typeof r.commitSha === "string" ? r.commitSha : null,
+    score: typeof r.score === "number" ? r.score : null,
+    riskLevel: typeof r.riskLevel === "string" ? r.riskLevel : null,
+    totalFindings: typeof r.totalFindings === "number" ? r.totalFindings : null,
+    createdAt: typeof r.createdAt === "string" ? r.createdAt : null,
+  };
+}
+
+/** The backend's own report store for this repository (`GET /api/reports`), keyed by report_id. */
+function BackendReports({ repositoryId }: { repositoryId: string }) {
+  const t = useTranslations("security.history.reports");
+  const tRisk = useTranslations("security.risk");
+  const locale = useLocale();
+  const [items, setItems] = useState<BackendReport[] | null>(null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState(false);
+
+  const fetchPage = useCallback(
+    async (cursor: string | null, signal?: AbortSignal) => {
+      const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+      const raw = await getJson<{ items?: unknown; nextCursor?: unknown }>(
+        `/api/repositories/${repositoryId}/reports${query}`,
+        signal,
+      );
+      return {
+        items: Array.isArray(raw.items)
+          ? raw.items.map(toBackendReport).filter((r): r is BackendReport => r !== null)
+          : [],
+        nextCursor: typeof raw.nextCursor === "string" ? raw.nextCursor : null,
+      };
+    },
+    [repositoryId],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setItems(null);
+    setFailed(false);
+    fetchPage(null, controller.signal)
+      .then((page) => {
+        setItems(page.items);
+        setNextCursor(page.nextCursor);
+      })
+      .catch(() => !controller.signal.aborted && setFailed(true));
+    return () => controller.abort();
+  }, [fetchPage]);
+
+  const more = async () => {
+    if (!nextCursor) return;
+    setPending(true);
+    try {
+      const page = await fetchPage(nextCursor);
+      setItems((current) => [...(current ?? []), ...page.items]);
+      setNextCursor(page.nextCursor);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <Panel title={t("title")} subtitle={t("subtitle")}>
+      {failed ? (
+        <p className="text-theme-sm text-error-600 dark:text-error-400">{t("failed")}</p>
+      ) : items === null ? (
+        <div className="h-40 animate-pulse rounded-xl bg-gray-100 dark:bg-white/5" />
+      ) : items.length === 0 ? (
+        <p className="py-10 text-center text-theme-sm text-gray-500 dark:text-gray-400">{t("empty")}</p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-theme-sm">
+              <thead>
+                <tr className="text-theme-xs text-gray-500 dark:text-gray-400">
+                  <th className="pb-2 text-start font-medium">{t("col.report")}</th>
+                  <th className="pb-2 text-start font-medium">{t("col.commit")}</th>
+                  <th className="pb-2 text-start font-medium">{t("col.score")}</th>
+                  <th className="pb-2 text-start font-medium">{t("col.risk")}</th>
+                  <th className="pb-2 text-start font-medium">{t("col.findings")}</th>
+                  <th className="pb-2 text-start font-medium">{t("col.when")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {items.map((report) => (
+                  <tr key={report.reportId} className="align-top">
+                    <td className="py-2.5 pe-3">
+                      <span className="block max-w-40 truncate font-mono text-theme-xs text-gray-600 dark:text-gray-300" title={report.reportId}>
+                        {report.reportId}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pe-3 font-mono text-theme-xs">
+                      {report.commitSha ? shortSha(report.commitSha) : "—"}
+                    </td>
+                    <td className="py-2.5 pe-3 font-semibold text-gray-800 dark:text-white/90">{report.score ?? "—"}</td>
+                    <td className="py-2.5 pe-3 text-gray-600 dark:text-gray-300">
+                      {report.riskLevel && tRisk.has(report.riskLevel) ? tRisk(report.riskLevel) : report.riskLevel ?? "—"}
+                    </td>
+                    <td className="py-2.5 pe-3 text-gray-500 dark:text-gray-400">{report.totalFindings ?? "—"}</td>
+                    <td className="py-2.5 text-gray-500 dark:text-gray-400">
+                      {formatRelativeTime(report.createdAt, locale) ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {nextCursor && (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => void more()}
+                disabled={pending}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-theme-sm font-medium text-gray-600 transition hover:border-brand-400 hover:text-brand-500 disabled:opacity-60 dark:border-gray-700 dark:text-gray-300"
+              >
+                {pending ? t("loading") : t("loadMore")}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </Panel>
   );
 }
 
@@ -294,6 +435,8 @@ export default function RepositoryHistory({ id }: { id: string }) {
           </table>
         </div>
       </Panel>
+
+      <BackendReports repositoryId={id} />
     </div>
   );
 }

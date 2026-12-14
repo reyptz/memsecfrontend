@@ -4,9 +4,9 @@
   "description": "Clean and generic Next.js Admin Dashboard template",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node --require ./scripts/node-headers-compat.cjs ./node_modules/next/dist/bin/next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --require ./scripts/node-headers-compat.cjs ./node_modules/next/dist/bin/next start",
     "lint": "eslint ."
   },
   "dependencies": {

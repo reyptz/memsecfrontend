@@ -10,8 +10,10 @@ import {
   type Repository,
   RepositoryRequestError,
   type ScanJob,
+  type ScanStep,
   useRepositories,
 } from "@/hooks/useRepositories";
+import { cn } from "@/utils";
 import { formatRelativeTime, shortSha } from "@/utils/audit/format";
 import type { RiskLevel } from "@/utils/audit/types";
 import { useLocale, useTranslations } from "next-intl";
@@ -126,7 +128,7 @@ function ConnectRepositoryForm({
   );
 }
 
-/** Live elapsed time of a running scan (the backend webhook gives no progress). */
+/** Live elapsed time of a running scan. */
 function Elapsed({ since }: { since: string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -138,6 +140,43 @@ function Elapsed({ since }: { since: string }) {
     <span className="font-mono tabular-nums">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
     </span>
+  );
+}
+
+const STEP_TONE: Record<string, string> = {
+  running: "bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300",
+  ok: "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-300",
+  failed: "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-300",
+  error: "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-300",
+  partial: "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-300",
+  timeout: "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-300",
+  skipped: "bg-gray-100 text-gray-500 dark:bg-white/5 dark:text-gray-400",
+  queued: "bg-gray-100 text-gray-500 dark:bg-white/5 dark:text-gray-400",
+};
+
+/** Pipeline steps reported by the backend while an async audit runs. */
+function StepChips({ steps }: { steps: ScanStep[] }) {
+  const t = useTranslations("security.pipeline.steps");
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {steps.map((step) => (
+        <span
+          key={step.name}
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+            STEP_TONE[step.status] ?? STEP_TONE.queued,
+          )}
+        >
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full bg-current",
+              step.status === "running" && "animate-pulse",
+            )}
+          />
+          {t.has(step.name) ? t(step.name) : step.name}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -162,6 +201,7 @@ function JobStatus({ job }: { job: ScanJob }) {
           when && <span>{when}</span>
         )}
       </div>
+      {job.progress && job.progress.length > 0 && <StepChips steps={job.progress} />}
       {job.status === "failed" && job.error && (
         <p className="text-xs break-words text-error-600 dark:text-error-400">
           {job.error}
@@ -280,28 +320,62 @@ function RepositoryCard({
   );
 }
 
+type EngineIssue = { id: string; status: string };
+type PlatformStatus = {
+  backend: "up" | "down";
+  credentials: boolean;
+  engines: { status: string; issues: EngineIssue[] } | null;
+};
+
 function IntegrationStatus() {
   const t = useTranslations("security.repositories.status");
-  const [status, setStatus] = useState<{ backend: "up" | "down"; webhookSecret: boolean } | null>(null);
+  const [status, setStatus] = useState<PlatformStatus | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/status", { signal: controller.signal, cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
-      .then((body: { backend?: unknown; webhookSecret?: unknown } | null) => {
-        if (body && (body.backend === "up" || body.backend === "down")) {
-          setStatus({ backend: body.backend, webhookSecret: body.webhookSecret === true });
-        }
+      .then((body: Record<string, unknown> | null) => {
+        if (!body || (body.backend !== "up" && body.backend !== "down")) return;
+        const engines = body.engines as { status?: unknown; issues?: unknown } | null;
+        setStatus({
+          backend: body.backend,
+          credentials: body.credentials === true,
+          engines:
+            engines && typeof engines === "object"
+              ? {
+                  status: typeof engines.status === "string" ? engines.status : "unknown",
+                  issues: Array.isArray(engines.issues)
+                    ? (engines.issues as EngineIssue[]).filter(
+                        (issue) => typeof issue?.id === "string",
+                      )
+                    : [],
+                }
+              : null,
+        });
       })
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
 
-  if (!status || (status.backend === "up" && status.webhookSecret)) return null;
+  if (!status) return null;
+  const degraded = status.engines?.status === "degraded";
+  if (status.backend === "up" && status.credentials && !degraded) return null;
+
   return (
     <div role="status" className="rounded-2xl border border-warning-200 bg-warning-50 px-5 py-4 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300">
       {status.backend === "down" && <p>{t("backendDown")}</p>}
-      {!status.webhookSecret && <p>{t("noSecret")}</p>}
+      {!status.credentials && <p>{t("noSecret")}</p>}
+      {degraded && (
+        <p>
+          {t("degraded")}{" "}
+          <span className="font-medium">
+            {status.engines!.issues
+              .map((issue) => (t.has(`engines.${issue.id}`) ? t(`engines.${issue.id}`) : issue.id))
+              .join(", ")}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

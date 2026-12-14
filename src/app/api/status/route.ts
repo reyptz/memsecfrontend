@@ -1,11 +1,12 @@
-import { webhookSecretConfigured } from "@/server/auditApi";
+import { auditCredentialsConfigured, fetchEngineHealth, webhookSecretConfigured } from "@/server/auditApi";
 import { json, withUser } from "@/server/http";
 
 const AUDIT_API_URL = process.env.AUDIT_API_URL ?? "http://127.0.0.1:8000";
 
 /**
  * Integration status shown on the Repositories page: is the audit backend up
- * (`GET /health`) and can the dashboard sign webhooks (secret configured)?
+ * (`GET /health`), which engines are degraded (`GET /health/engines`), and can
+ * the dashboard authenticate to it (API token or webhook secret configured)?
  */
 export async function GET(): Promise<Response> {
   return withUser(async () => {
@@ -22,6 +23,12 @@ export async function GET(): Promise<Response> {
     } catch {
       backend = "down";
     }
-    return json({ backend, webhookSecret: webhookSecretConfigured() });
+    const engines = backend === "up" ? await fetchEngineHealth() : null;
+    return json({
+      backend,
+      webhookSecret: webhookSecretConfigured(),
+      credentials: auditCredentialsConfigured(),
+      engines,
+    });
   });
 }

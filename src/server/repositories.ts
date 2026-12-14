@@ -1,7 +1,19 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { describeFailure, fetchLatestReport, redactSecrets, triggerAudit } from "./auditApi";
+import {
+  auditCredentialsConfigured,
+  describeFailure,
+  enqueueAudit,
+  fetchLatestReport,
+  fetchReportById,
+  getAuditJob,
+  redactSecrets,
+  triggerAudit,
+  webhookSecretConfigured,
+  type AuditApiFailure,
+  type AuditJobView,
+} from "./auditApi";
 import { headCommit } from "./git";
 import { COLLECTIONS, getDb } from "./mongo";
 
@@ -12,6 +24,11 @@ import { COLLECTIONS, getDb } from "./mongo";
  */
 
 export type ScanStatus = "queued" | "running" | "succeeded" | "failed";
+
+export interface ScanStepProgress {
+  name: string;
+  status: string;
+}
 
 export interface RepositoryDoc {
   id: string;
@@ -38,7 +55,11 @@ export interface ScanDoc {
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
-  /** Full report returned by the backend webhook (schema 2.0). */
+  /** Backend `audit_id` when the scan was enqueued on `POST /api/audits`. */
+  auditId: string | null;
+  /** Live step statuses copied from `GET /api/audits/{id}` while the job runs. */
+  progress: ScanStepProgress[] | null;
+  /** Full report returned by the backend (schema 2.0). */
   report: Record<string, unknown> | null;
 }
 
@@ -100,6 +121,7 @@ const SCAN_SUMMARY = { projection: { _id: 0, report: 0 } } as const;
 export async function latestScan(ownerId: string, repositoryId: string): Promise<Omit<ScanDoc, "report"> | null> {
   await failStaleScans({ ownerId, repositoryId });
   const scan = await (await scans()).findOne({ ownerId, repositoryId }, { ...SCAN_SUMMARY, sort: { createdAt: -1 } });
+  await reconcileAuditJob(scan);
   await reconcileLostReply(scan);
   return scan ? (await scans()).findOne({ id: scan.id }, SCAN_SUMMARY) : null;
 }
@@ -138,6 +160,8 @@ export async function createScan(repository: RepositoryDoc): Promise<ScanDoc> {
     createdAt: now(),
     startedAt: null,
     finishedAt: null,
+    auditId: null,
+    progress: null,
     report: null,
   };
   await (await scans()).insertOne({ ...doc });
@@ -184,31 +208,144 @@ async function reconcileLostReply(scan: Omit<ScanDoc, "report"> | null): Promise
   if (stored) await markSucceeded(scan.id, stored);
 }
 
+const AUDIT_POLL_MS = 3_000;
+const AUDIT_WAIT_MS = 45 * 60 * 1000;
+
+function stepProgress(steps: Record<string, unknown>): ScanStepProgress[] | null {
+  const progress: ScanStepProgress[] = [];
+  for (const [name, raw] of Object.entries(steps)) {
+    if (typeof raw === "object" && raw !== null && typeof (raw as { status?: unknown }).status === "string") {
+      progress.push({ name, status: (raw as { status: string }).status });
+    }
+  }
+  return progress.length ? progress : null;
+}
+
+/** The synchronous webhook is the fallback when `POST /api/audits` is not deployed. */
+function shouldFallbackToWebhook(failure: AuditApiFailure): boolean {
+  if (!webhookSecretConfigured()) return false;
+  return failure.kind === "no_report" || failure.kind === "not_configured";
+}
+
+async function finishFromJob(scanId: string, repoUrl: string, commitSha: string, job: AuditJobView): Promise<boolean> {
+  if (job.status === "failed") {
+    await updateScan(scanId, {
+      status: "failed",
+      error: redactSecrets(job.error || "L'audit a échoué."),
+      progress: stepProgress(job.steps),
+      finishedAt: now(),
+    });
+    return true;
+  }
+  if (job.status !== "succeeded") return false;
+  const stored = job.reportId ? await fetchReportById(job.reportId) : { ok: false as const, failure: { kind: "no_report" as const } };
+  const report = stored.ok ? stored.data : await storedBackendReport(repoUrl, commitSha);
+  if (!report) {
+    await updateScan(scanId, {
+      status: "failed",
+      error: "L'audit est terminé mais le rapport est introuvable.",
+      progress: stepProgress(job.steps),
+      finishedAt: now(),
+    });
+    return true;
+  }
+  await updateScan(scanId, { progress: stepProgress(job.steps) });
+  await markSucceeded(scanId, report);
+  return true;
+}
+
+/**
+ * If the dashboard restarted while an async audit was still running, pick the
+ * job back up from `GET /api/audits/{id}` (in-memory on the backend: a 404
+ * means the job is gone, and the stale-scan timeout will close it).
+ */
+async function reconcileAuditJob(scan: Omit<ScanDoc, "report"> | null): Promise<void> {
+  if (!scan?.auditId || (scan.status !== "queued" && scan.status !== "running")) return;
+  const job = await getAuditJob(scan.auditId, scan.ownerId);
+  if (!job.ok) return;
+  const done = await finishFromJob(scan.id, scan.repoUrl, scan.commitSha ?? "", job.data);
+  if (!done) {
+    await updateScan(scan.id, {
+      status: job.data.status === "queued" ? "queued" : "running",
+      progress: stepProgress(job.data.steps),
+    });
+  }
+}
+
+async function runAsyncAudit(scan: ScanDoc, commitSha: string, parentSha: string | null): Promise<boolean> {
+  const enqueued = await enqueueAudit({
+    repoUrl: scan.repoUrl,
+    commitSha,
+    parentSha,
+    tenantId: scan.ownerId,
+  });
+  if (!enqueued.ok) {
+    if (shouldFallbackToWebhook(enqueued.failure)) return false;
+    await updateScan(scan.id, { status: "failed", error: describeFailure(enqueued.failure), finishedAt: now() });
+    return true;
+  }
+
+  await updateScan(scan.id, { auditId: enqueued.data.auditId, status: "running", progress: stepProgress(enqueued.data.steps) });
+  const deadline = Date.now() + AUDIT_WAIT_MS;
+  let misses = 0;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, AUDIT_POLL_MS));
+    const job = await getAuditJob(enqueued.data.auditId, scan.ownerId);
+    if (!job.ok) {
+      if (job.failure.kind === "unreachable" || job.failure.kind === "timeout" || job.failure.kind === "no_report") {
+        misses += 1;
+        if (misses < 5) continue;
+      }
+      await updateScan(scan.id, { status: "failed", error: describeFailure(job.failure), finishedAt: now() });
+      return true;
+    }
+    misses = 0;
+    if (await finishFromJob(scan.id, scan.repoUrl, commitSha, job.data)) return true;
+    await updateScan(scan.id, {
+      status: job.data.status === "queued" ? "queued" : "running",
+      progress: stepProgress(job.data.steps),
+    });
+  }
+  await updateScan(scan.id, { status: "failed", error: describeFailure({ kind: "timeout" }), finishedAt: now() });
+  return true;
+}
+
+async function runWebhookAudit(scan: ScanDoc, commitSha: string, parentSha: string | null): Promise<void> {
+  const result = await triggerAudit({ repoUrl: scan.repoUrl, commitSha, parentSha });
+  if (!result.ok) {
+    if (result.failure.kind === "unreachable" || result.failure.kind === "timeout") {
+      const stored = await storedBackendReport(scan.repoUrl, commitSha);
+      if (stored) return markSucceeded(scan.id, stored);
+    }
+    await updateScan(scan.id, { status: "failed", error: describeFailure(result.failure), finishedAt: now() });
+    return;
+  }
+  await markSucceeded(scan.id, result.data);
+}
+
 /**
  * Runs one scan to completion. Called after the HTTP response is sent
- * (`after()`), because the backend webhook is synchronous and can take minutes.
+ * (`after()`). Prefers the async audit API and polls it; falls back to the
+ * synchronous webhook only when that API is not available.
  */
 export async function runScan(scan: ScanDoc): Promise<void> {
   await updateScan(scan.id, { status: "running", startedAt: now() });
   try {
     const commitSha = await headCommit(scan.repoUrl, scan.branch);
-    // The backend loads the previous state by `parent_sha` to compute the evolution.
     const previous = await lastSucceededScan(scan.ownerId, scan.repositoryId);
     const parentSha = previous?.commitSha && previous.commitSha !== commitSha ? previous.commitSha : null;
     await updateScan(scan.id, { commitSha, parentSha });
 
-    const result = await triggerAudit({ repoUrl: scan.repoUrl, commitSha, parentSha });
-    if (!result.ok) {
-      // The connection may drop while the backend still finishes and stores
-      // the report: look for it before declaring the scan failed.
-      if (result.failure.kind === "unreachable" || result.failure.kind === "timeout") {
-        const stored = await storedBackendReport(scan.repoUrl, commitSha);
-        if (stored) return markSucceeded(scan.id, stored);
-      }
-      await updateScan(scan.id, { status: "failed", error: describeFailure(result.failure), finishedAt: now() });
+    if (!auditCredentialsConfigured() && !webhookSecretConfigured()) {
+      await updateScan(scan.id, {
+        status: "failed",
+        error: "Aucun identifiant d'accès au backend d'audit (DASHBOARD_API_TOKEN ou WEBHOOK_HMAC_SECRET).",
+        finishedAt: now(),
+      });
       return;
     }
-    await markSucceeded(scan.id, result.data);
+    const handled = await runAsyncAudit(scan, commitSha, parentSha);
+    if (!handled) await runWebhookAudit(scan, commitSha, parentSha);
   } catch (error) {
     await updateScan(scan.id, {
       status: "failed",

@@ -165,6 +165,16 @@
       "next": "Vulnérabilité suivante",
       "copyMarkdown": "Copier en Markdown (ticket)"
     },
+    "triage": {
+      "title": "Décision de revue",
+      "failed": "Impossible d'enregistrer la décision de revue.",
+      "states": {
+        "open": "Ouverte",
+        "accepted_risk": "Risque accepté",
+        "false_positive": "Faux positif",
+        "fixed": "Corrigée"
+      }
+    },
     "diff": {
       "title": "Avant / après le dernier commit",
       "subtitle": "Évolution du score et patches proposés par l'IA lors du dernier audit",
@@ -219,7 +229,19 @@
       },
       "status": {
         "backendDown": "Le backend d'audit est injoignable (échec de GET /health). Démarrez-le avant de lancer des scans.",
-        "noSecret": "Scans désactivés : WEBHOOK_HMAC_SECRET n'est pas défini sur le tableau de bord. Mettez la même valeur sur le tableau de bord et sur le backend d'audit."
+        "noSecret": "Scans désactivés : définissez DASHBOARD_API_TOKEN ou WEBHOOK_HMAC_SECRET sur le tableau de bord (la même valeur doit être configurée sur le backend d'audit).",
+        "degraded": "Certains moteurs d'audit sont indisponibles :",
+        "engines": {
+          "docker": "Docker",
+          "semgrep_image": "Image Semgrep",
+          "bandit": "Bandit",
+          "pip_audit": "pip-audit",
+          "npm": "npm audit",
+          "zap_target": "Cible OWASP ZAP",
+          "ml_model": "Modèle ML",
+          "llm": "LLM",
+          "mongo": "MongoDB"
+        }
       },
       "history": "Historique et comparaison →"
     },
@@ -257,7 +279,8 @@
         "ml": "Détection ML",
         "ml_prioritization": "Priorisation ML",
         "correlation": "Corrélation et score",
-        "remediation": "Remédiation IA"
+        "remediation": "Remédiation IA",
+        "pipeline": "Pipeline complet"
       },
       "total": "Total {duration}"
     },
@@ -362,6 +385,22 @@
         "running": "En cours",
         "succeeded": "Réussi",
         "failed": "Échec"
+      },
+      "reports": {
+        "title": "Historique des rapports (backend)",
+        "subtitle": "Rapports stockés par le backend d'audit pour ce dépôt, du plus récent au plus ancien (identifiés par report_id).",
+        "empty": "Le backend n'a encore aucun rapport stocké pour ce dépôt.",
+        "failed": "Impossible de charger l'historique des rapports du backend.",
+        "loadMore": "Charger la suite",
+        "loading": "Chargement…",
+        "col": {
+          "report": "ID du rapport",
+          "commit": "Commit",
+          "score": "Score",
+          "risk": "Risque",
+          "findings": "Vulnérabilités",
+          "when": "Quand"
+        }
       }
     },
     "report": {

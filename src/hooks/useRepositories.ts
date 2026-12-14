@@ -5,6 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ScanStatus = "queued" | "running" | "succeeded" | "failed";
 
+/** One pipeline step of a running audit, mirrored from `GET /api/audits/{id}`. */
+export interface ScanStep {
+  name: string;
+  status: string;
+}
+
 export interface ScanJob {
   id: string;
   status: ScanStatus;
@@ -16,6 +22,8 @@ export interface ScanJob {
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
+  /** Live step statuses while the async audit runs (`null` for the webhook path). */
+  progress: ScanStep[] | null;
 }
 
 export interface ReportSummary {
@@ -50,6 +58,19 @@ type Raw = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
 
+function toProgress(raw: unknown): ScanStep[] | null {
+  if (!Array.isArray(raw)) return null;
+  const steps: ScanStep[] = [];
+  for (const item of raw) {
+    if (typeof item !== "object" || item === null) continue;
+    const record = item as Raw;
+    if (typeof record.name === "string" && typeof record.status === "string") {
+      steps.push({ name: record.name, status: record.status });
+    }
+  }
+  return steps.length ? steps : null;
+}
+
 // Shapes produced by the dashboard routes (src/app/api/repositories).
 function toJob(raw: unknown): ScanJob | null {
   if (typeof raw !== "object" || raw === null) return null;
@@ -69,6 +90,7 @@ function toJob(raw: unknown): ScanJob | null {
     createdAt: str(r.createdAt) ?? "",
     startedAt: str(r.startedAt),
     finishedAt: str(r.finishedAt),
+    progress: toProgress(r.progress),
   };
 }
 
